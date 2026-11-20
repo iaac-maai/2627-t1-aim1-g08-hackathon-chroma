@@ -74,6 +74,15 @@
       <p class="status" id="add-status" role="status"></p>
       <div class="list" id="find-results" aria-live="polite"></div>
     </section>
+    <section class="panel" id="profile-panel" hidden>
+      <h2>Your name</h2>
+      <p class="muted"><small>Friends see this next to your username. Change it any time.</small></p>
+      <form class="field-row" id="name-form">
+        <input class="text" type="text" id="name-edit" name="name" required maxlength="60" autocomplete="name" aria-label="Your name">
+        <button class="cta" type="submit" style="width:auto">Save</button>
+      </form>
+      <p class="status" id="name-status" role="status"></p>
+    </section>
     <section class="panel" id="requests-panel" hidden>
       <h2>Requests</h2>
       <div class="list" id="requests"></div>
@@ -595,12 +604,25 @@ async function loadMe() {
   $("hello").textContent = ME.admin ? "Team (admin)" : `@${ME.username}`;
   $("me-name").textContent = ME.admin ? "Friends" : `You are @${ME.username}`;
   $("name-banner").hidden = ME.hasName;   // older accounts made before the name was required
+  $("profile-panel").hidden = !!ME.admin;
+  $("name-edit").value = ME.hasName ? ME.name : "";
 }
+// change your name (any time); the same call fills in a missing name from the home banner
+async function saveName(name) {
+  name = name.trim(); if (!name) return false;
+  const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+  if (!r.ok) return false;
+  ME.hasName = true; ME.name = name; $("name-banner").hidden = true; $("name-edit").value = name;
+  return true;
+}
+$("name-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("name-status").textContent = (await saveName($("name-edit").value)) ? "Saved." : "Please add your name.";
+  setTimeout(() => ($("name-status").textContent = ""), 2500);
+});
 $("name-banner").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const name = $("name-banner-input").value.trim(); if (!name) return;
-  const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
-  if (r.ok) { $("name-banner").hidden = true; ME.hasName = true; ME.name = name; }
+  await saveName($("name-banner-input").value);
 });
 const teamOnly = (box) => { box.innerHTML = '<p class="muted">Friends, chat and jams need your own account. Log out and create one.</p>'; };
 
