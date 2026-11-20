@@ -23,6 +23,10 @@
   </div>
 
   <!-- a friend started a jam (or I am in one) -->
+  <section class="panel banner" id="now-banner" hidden aria-live="polite">
+    <div><span class="kick" id="now-kick">Now playing</span><p id="now-text"></p></div>
+    <button class="cta" id="now-go" type="button" style="width:auto">Back to it</button>
+  </section>
   <section class="panel banner" id="jam-banner" hidden aria-live="polite">
     <div><span class="kick">Jam</span><p id="jam-banner-text"></p></div>
     <button class="cta" id="jam-banner-go" type="button" style="width:auto">Join</button>
@@ -246,6 +250,7 @@
 <section class="walklive" id="walklive" hidden aria-label="Walking">
   <div class="cam" id="cam"></div>
   <div class="walk-top">
+    <button class="round" id="w-min" type="button" aria-label="Home (keeps playing)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <span class="brand">Chroma</span>
     <span style="margin-right:auto"></span>
     <div class="rec-ctl" id="rec-ctl" role="group" aria-label="Record a video">
@@ -391,6 +396,30 @@ function facts() {
 }
 document.querySelectorAll(".info-open").forEach((b) => { b.onclick = () => { facts(); $("sheet").hidden = false; }; });
 $("sheet-close").onclick = () => { $("sheet").hidden = true; };
+// ⌄ minimise: back to the app while the walk or jam (and any recording) keeps going; ⏹ Stop / Leave still end it
+function setMini(on) {
+  document.body.classList.toggle("mini", on);
+  document.body.style.overflow = on ? "" : "hidden";
+  if (on && location.hash !== "#home") location.hash = "#home"; else if (on) route();
+  nowBanner();
+}
+function nowBanner() {
+  const on = document.body.classList.contains("mini") && (W.on || J.on);
+  $("now-banner").hidden = !on; if (!on) return;
+  const genre = $("w-genre").textContent.replace(/…$/, "").trim().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  $("now-kick").textContent = J.on ? "Jam" : "Walk";
+  $("now-text").textContent = (J.on ? `${J.role === "driver" ? "You are driving" : `@${J.driver?.username ?? "a friend"} is driving`} · ` : "") + genre + (VREC.state !== "idle" ? " · recording" : "");
+}
+$("w-min").onclick = () => setMini(true);
+$("now-go").onclick = () => { setMini(false); };
+setInterval(nowBanner, 2000);
+// in another app or on the lock screen: name what is playing (phone media controls), and wake the sound on return
+function mediaInfo() {
+  if (!("mediaSession" in navigator) || !(W.on || J.on)) return;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: $("w-genre").textContent.replace(/…$/, "").trim() || "Chroma", artist: J.on ? "Chroma · jam" : "Chroma · walk", album: "Chroma" }); } catch {}
+}
+setInterval(mediaInfo, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && (W.on || J.on)) { keepSpeakerOn(); try { engineWin?.chromaAudio.unlock(); } catch {} } });
 // tap the dimmed area around the card to close it
 document.addEventListener("pointerdown", (e) => { if (!$("sheet").hidden && !$("sheet").contains(e.target) && !e.target.closest(".info-open")) $("sheet").hidden = true; });
 
@@ -436,9 +465,9 @@ fetch("/api/wake").catch(() => {});            // start waking the model right a
 const VIEWS = ["home", "walk", "photo", "friends", "jam", "music"];
 function route() {
   const h = (location.hash || "#home").slice(1), v = VIEWS.includes(h) ? h : "home";
-  if (W.on && v !== "walk") stopWalkMode();
+  if ((W.on || J.on) && !document.body.classList.contains("mini")) { document.body.classList.add("mini"); document.body.style.overflow = ""; }   // going elsewhere never ends a walk or jam: it keeps playing (Stop / Leave end it)
   for (const id of VIEWS) $(`v-${id}`).hidden = id !== v;
-  if (v !== "photo" && v !== "music" && !J.on) { try { engineWin?.chromaStop(); } catch {} stopSimple(); }
+  if (v !== "photo" && v !== "music" && !J.on && !W.on) { try { engineWin?.chromaStop(); } catch {} stopSimple(); }
   if (v === "walk") loadWalks();
   if (v === "photo") loadList();
   if (v === "friends") loadFriends();
@@ -642,7 +671,7 @@ async function startWalkMode() {
   unlockSound();                                       // inside the tap: phones only allow sound to start here
   const perm = askSensorPermission().catch(() => null);  // iPhone: motion permission must also be asked inside the tap
   $("walk-status").textContent = "";
-  $("walklive").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("live");
+  $("walklive").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("live"); document.body.classList.remove("mini");
   $("w-genre").textContent = "Listening…"; $("w-meta").textContent = "Starting the camera and the music…"; $("w-state").textContent = "Starting…";
   await perm;
   await showCamera();
@@ -661,7 +690,7 @@ function stopWalkMode() {
   W.sensors?.stop(); W.sensors = null;
   try { engineWin?.chromaLive.stop(); } catch {}
   g.stopCamera(); g.ambient();
-  $("walklive").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("live");
+  $("walklive").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("live", "mini"); nowBanner();
   $("walk-status").textContent = W.saved ? `Walk saved: ${W.saved} view${W.saved === 1 ? "" : "s"}.` : W.views ? "Walk ended. Views are only saved when the model could read them." : "";
   loadWalks();
 }
@@ -895,7 +924,7 @@ async function enterJam(id) {
   if (W.on) stopWalkMode();
   Object.assign(J, { on: true, id, role: null, driver: null, level: 1, climb: 0, lastBpm: 0, lastLevel: 0, viewsHere: 0, place: null, card: null });
   $("jam-banner").hidden = true;
-  $("walklive").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("live");
+  $("walklive").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("live"); document.body.classList.remove("mini");
   $("walklive").classList.add("nocam");
   $("w-stop").hidden = true; $("jam-acts").hidden = false; $("jam-people").hidden = false;
   $("w-genre").textContent = "Joining the jam…"; $("w-meta").textContent = "Setting the clock against Chroma's…"; $("w-state").textContent = "Jam"; $("w-views").textContent = "";
@@ -999,7 +1028,7 @@ function exitJam(message) {
   J.client?.stop(); J.client = null;
   W.sensors?.stop(); W.sensors = null;
   g.stopCamera(); g.ambient();
-  $("walklive").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("live");
+  $("walklive").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("live", "mini"); nowBanner();
   $("w-stop").hidden = false; $("jam-acts").hidden = true; $("jam-people").hidden = true; $("flip").hidden = false;
   location.hash = "#jam";
   $("jam-status").textContent = message || "";

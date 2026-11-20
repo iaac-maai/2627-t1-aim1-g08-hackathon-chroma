@@ -146,7 +146,7 @@ details[open] summary { margin-bottom: 10px; }
 .walklive .cam { position: absolute; inset: 0; }
 .walklive .cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .walklive .cam video.mirror { transform: scaleX(-1); }
-body.live main { display: none; }               /* walking or jamming: only the camera (or the sky) and the dock */
+body.live:not(.mini) main { display: none; }               /* walking or jamming: only the camera (or the sky) and the dock */
 .walklive.nocam { background: transparent; }   /* no camera (a laptop): the sky gradient shows through */
 .walk-top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 8px;
   padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
@@ -204,3 +204,8 @@ footer a { text-underline-offset: 3px; }
 /* very narrow phones (iPhone SE): while recording, the wordmark steps aside so every control fits on screen */
 @media (max-width: 360px) { .walklive.recording .walk-top .brand { display: none; } .walk-top { gap: 6px; } .rec-ctl { gap: 6px; } }
 #w-views { white-space: nowrap; }
+
+/* ⌄ minimised walk or jam: the live screen steps back (camera, music and recording keep running), the app shows again */
+body.mini .walklive { visibility: hidden; pointer-events: none; }
+#w-min { color: var(--ink); }
+#w-min svg { display: block; }
