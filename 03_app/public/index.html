@@ -29,6 +29,11 @@
   </section>
 
   <!-- someone asked to be friends: accept here (a jam can only invite accepted friends) -->
+  <form class="panel banner" id="name-banner" hidden>
+    <div><span class="kick">Your name</span><p>Add your name so friends know it's you.</p>
+      <input class="text" id="name-banner-input" name="name" required maxlength="60" autocomplete="name" placeholder="Your name"></div>
+    <button class="cta" type="submit" style="width:auto">Save</button>
+  </form>
   <section class="panel banner" id="req-banner" hidden aria-live="polite">
     <div><span class="kick">Friend request</span><p id="req-banner-text"></p></div>
     <button class="cta" id="req-banner-go" type="button" style="width:auto">Accept</button>
@@ -231,7 +236,7 @@
   </div>
 </section>
 
-<iframe id="engine" title="Music engine" style="position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"></iframe>
+<iframe id="engine" title="Music engine" allow="autoplay" style="position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"></iframe>
 
 <aside class="sheet" id="sheet" hidden>
   <div class="row"><h2>What Chroma reads</h2><button class="round" id="sheet-close" type="button" aria-label="Close">×</button></div>
@@ -289,7 +294,32 @@ const engineReady = new Promise((ok, no) => {
   (function wait() { const w = f.contentWindow; if (w?.chromaLive && w?.chromaAudio) { engineWin = w; ok(w); } else if (performance.now() - t0 > 30000) no(new Error("the music engine did not load")); else setTimeout(wait, 150); })();
 });
 engineReady.catch(() => {});
-function unlockSound() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} try { engineWin?.chromaAudio.unlock(); } catch {} try { Tone.start(); } catch {} }
+// iPhone in silent mode plays web audio only into earphones, never the speaker. A looping silent <audio> element,
+// started inside the tap, makes the page "media playback", so the music comes out of the speaker too.
+let speakerKeeper = null;
+function silentWav() {
+  const n = 8000, b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  s(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); s(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, "data"); b.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+function keepSpeakerOn() {
+  try {
+    if (!speakerKeeper) {
+      speakerKeeper = Object.assign(document.createElement("audio"), { src: silentWav(), loop: true, preload: "auto" });
+      speakerKeeper.setAttribute("playsinline", ""); speakerKeeper.setAttribute("x-webkit-airplay", "deny");
+    }
+    if (speakerKeeper.paused) speakerKeeper.play().catch(() => {});
+  } catch {}
+}
+function unlockSound() {
+  keepSpeakerOn();
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+  try { engineWin?.chromaAudio.unlock(); } catch {} try { Tone.start(); } catch {}
+}
+// coming back to the app (lock screen, another app): the phone may have paused the sound; the next tap restarts it
+document.addEventListener("pointerdown", () => { if (!speakerKeeper || speakerKeeper.paused) unlockSound(); }, { capture: true });
+window.chromaSpeaker = () => ({ on: !!speakerKeeper && !speakerKeeper.paused, sound: soundOn() });   // for checking on a phone
 const soundOn = () => { try { return engineWin?.chromaAudio.state() === "running"; } catch { return false; } };
 
 fetch("/api/wake").catch(() => {});            // start waking the model right away
@@ -564,7 +594,14 @@ async function loadMe() {
   $("dash-link").hidden = !ME.dashboard;   // only Akshat, Bo and Bhavini see the team dashboard
   $("hello").textContent = ME.admin ? "Team (admin)" : `@${ME.username}`;
   $("me-name").textContent = ME.admin ? "Friends" : `You are @${ME.username}`;
+  $("name-banner").hidden = ME.hasName;   // older accounts made before the name was required
 }
+$("name-banner").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("name-banner-input").value.trim(); if (!name) return;
+  const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+  if (r.ok) { $("name-banner").hidden = true; ME.hasName = true; ME.name = name; }
+});
 const teamOnly = (box) => { box.innerHTML = '<p class="muted">Friends, chat and jams need your own account. Log out and create one.</p>'; };
 
 // ── 7. friends and chat

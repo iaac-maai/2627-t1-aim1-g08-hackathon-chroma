@@ -234,6 +234,12 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n || 0).toLocaleString("en");
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// the exact date and time, in the viewer's own time zone: 20 Nov 2026, 11:06
+const stamp = (iso) => {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+};
 const when = (iso) => {
   if (!iso) return "–";
   const s = (Date.now() - Date.parse(iso)) / 1000;
@@ -456,7 +462,7 @@ function renderUsers() {
     .sort((a, b) => ((a[sortKey] ?? "") > (b[sortKey] ?? "") ? 1 : (a[sortKey] ?? "") < (b[sortKey] ?? "") ? -1 : 0) * sortDir);
   $("rows").innerHTML = list.map((u) => `<tr>
     <td>@${esc(u.username)}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td title="${esc(u.timezone)}">${flag(u.country)} ${esc(u.country || "–")}</td>
-    <td title="${esc(u.created_at)}">${when(u.created_at)}</td><td title="${esc(u.last_seen)}">${when(u.last_seen)}</td>
+    <td title="${esc(when(u.created_at))}">${stamp(u.created_at)}</td><td title="${esc(u.last_seen)}">${when(u.last_seen)}</td>
     <td class="num">${u.login_count}</td><td class="num">${u.photos}</td><td class="num">${u.walk_views}</td>
     <td class="num">${u.jams}</td><td class="num">${u.friends}</td></tr>`).join("") || `<tr><td colspan="11" class="muted">No users yet.</td></tr>`;
 }

@@ -19,8 +19,8 @@
   <form class="panel" method="post" action="/api/register">
     <label class="field-label" for="username"><b>Username</b> <span class="muted"><small>3 to 20 letters, numbers, _ or dots</small></span></label>
     <input class="text" type="text" id="username" name="username" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_.]{3,20}" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="@yourname">
-    <label class="field-label" for="name"><b>Name</b> <span class="muted"><small>optional, shown to friends</small></span></label>
-    <input class="text" type="text" id="name" name="name" maxlength="60" autocomplete="name">
+    <label class="field-label" for="name"><b>Name</b> <span class="muted"><small>shown to friends</small></span></label>
+    <input class="text" type="text" id="name" name="name" required maxlength="60" autocomplete="name">
     <label class="field-label" for="email"><b>Email</b></label>
     <input class="text" type="email" id="email" name="email" required autocomplete="email">
     <label class="field-label" for="pw"><b>Password</b> <span class="muted"><small>at least 8 characters</small></span></label>
@@ -37,6 +37,7 @@
   if (q.get("error")) document.getElementById("msg").textContent = q.get("error");
   if (q.get("u")) document.getElementById("username").value = q.get("u");
   if (q.get("e")) document.getElementById("email").value = q.get("e");
+  if (q.get("n")) document.getElementById("name").value = q.get("n");
 </script>
 </body>
 </html>

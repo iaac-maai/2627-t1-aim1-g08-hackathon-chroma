@@ -25,11 +25,12 @@ const users = { A: `ana_${tag}`, B: `bo_${tag}`, C: `cy_${tag}` };
 
 // accounts
 for (const [k, c] of [["A", A], ["B", B], ["C", C]]) {
-  const r = await c.form("/api/register", { email: `${users[k]}@example.test`, username: users[k], password: `pw-${tag}-${k}-long` });
+  const r = await c.form("/api/register", { name: `Test ${k}`, email: `${users[k]}@example.test`, username: users[k], password: `pw-${tag}-${k}-long` });
   check(`sign up @${users[k]}`, r.status === 302 && r.location?.endsWith("/") && !!c.jar.session, `→ ${r.location}`);
 }
-check("same username again is refused", (await anon.form("/api/register", { email: `x_${tag}@example.test`, username: users.A, password: "longenough1" })).location?.includes("taken"));
-check("bad username is refused", (await anon.form("/api/register", { email: `y_${tag}@example.test`, username: "a b", password: "longenough1" })).location?.includes("error"));
+check("same username again is refused", (await anon.form("/api/register", { name: "X", email: `x_${tag}@example.test`, username: users.A, password: "longenough1" })).location?.includes("taken"));
+check("bad username is refused", (await anon.form("/api/register", { name: "Y", email: `y_${tag}@example.test`, username: "a b", password: "longenough1" })).location?.includes("error"));
+check("sign-up without a name is refused", (await anon.form("/api/register", { email: `z_${tag}@example.test`, username: `z_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("name"));
 const me = await A.call("GET", "/api/me");
 check("GET /api/me", me.status === 200 && me.data.user.username === users.A && typeof me.data.now === "number");
 const A2 = client();

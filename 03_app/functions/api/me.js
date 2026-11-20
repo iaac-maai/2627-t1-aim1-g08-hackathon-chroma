@@ -7,5 +7,15 @@ import { canSeeDashboard } from "../_lib/admins.js";
 export async function onRequestGet({ data, request, env }) {
   const w = where(request);
   const near = w.lat != null && w.lon != null ? { lat: w.lat, lon: w.lon, label: w.city || w.country || "near you", timezone: w.timezone } : null;
-  return json({ user: { ...publicUser(data.user), admin: isAdmin(data.user), dashboard: await canSeeDashboard(env, data.user) }, now: Date.now(), near });
+  return json({ user: { ...publicUser(data.user), admin: isAdmin(data.user), dashboard: await canSeeDashboard(env, data.user), hasName: isAdmin(data.user) || !!data.user.name }, now: Date.now(), near });
+}
+
+// POST /api/me (form or JSON): {name}. A name is required for every account; older accounts without one add it here.
+export async function onRequestPost({ data, request, env }) {
+  if (isAdmin(data.user)) return json({ error: "The team login has no name." }, 403);
+  const body = (request.headers.get("content-type") || "").includes("json") ? await request.json() : Object.fromEntries(await request.formData());
+  const name = String(body.name || "").trim().slice(0, 60);
+  if (!name) return json({ error: "Please add your name." }, 400);
+  await env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, data.user.id).run();
+  return json({ ok: true, name });
 }
