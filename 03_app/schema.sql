@@ -53,7 +53,8 @@ CREATE TABLE IF NOT EXISTS users (
   country     TEXT,                              -- ISO country code from Cloudflare (latest seen), never the IP
   timezone    TEXT,                              -- IANA time zone from Cloudflare (latest seen)
   area_lat    REAL,                              -- rough area: latitude rounded to whole degrees (~100 km)
-  area_lon    REAL                               -- rough area: longitude rounded to whole degrees
+  area_lon    REAL,                              -- rough area: longitude rounded to whole degrees
+  name_changed_at TEXT                           -- last name change (at most once every 12 hours)
 );
 
 -- One row per login attempt, so we know who came in and when (and spot guessing)

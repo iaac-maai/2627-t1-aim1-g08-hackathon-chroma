@@ -76,7 +76,7 @@
     </section>
     <section class="panel" id="profile-panel" hidden>
       <h2>Your name</h2>
-      <p class="muted"><small>Friends see this next to your username. Change it any time.</small></p>
+      <p class="muted"><small>Friends see this next to your username. You can change it once every 12 hours.</small></p>
       <form class="field-row" id="name-form">
         <input class="text" type="text" id="name-edit" name="name" required maxlength="60" autocomplete="name" aria-label="Your name">
         <button class="cta" type="submit" style="width:auto">Save</button>
@@ -606,19 +606,31 @@ async function loadMe() {
   $("name-banner").hidden = ME.hasName;   // older accounts made before the name was required
   $("profile-panel").hidden = !!ME.admin;
   $("name-edit").value = ME.hasName ? ME.name : "";
+  nameLock();
 }
-// change your name (any time); the same call fills in a missing name from the home banner
+// change your name (at most once every 12 hours); the same call fills in a missing name from the home banner
+const atTime = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function nameLock() {
+  const locked = ME.nextNameChange && Date.parse(ME.nextNameChange) > Date.now();
+  $("name-form").querySelector("button").disabled = !!locked; $("name-edit").readOnly = !!locked;
+  $("name-status").textContent = locked ? `You can change your name again on ${atTime(ME.nextNameChange)}.` : "";
+}
 async function saveName(name) {
-  name = name.trim(); if (!name) return false;
+  name = name.trim(); if (!name) return "Please add your name.";
   const r = await fetch("/api/me", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
-  if (!r.ok) return false;
+  const d = await r.json().catch(() => ({}));
+  if (d.nextChange !== undefined) ME.nextNameChange = d.nextChange;
+  if (!r.ok) return d.error || "Could not save. Try again.";
   ME.hasName = true; ME.name = name; $("name-banner").hidden = true; $("name-edit").value = name;
-  return true;
+  return "";
 }
 $("name-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  $("name-status").textContent = (await saveName($("name-edit").value)) ? "Saved." : "Please add your name.";
-  setTimeout(() => ($("name-status").textContent = ""), 2500);
+  const err = await saveName($("name-edit").value);
+  nameLock();   // locks the field for 12 hours after a change, and says until when
+  if (err && err.includes("12 hours")) $("name-edit").value = ME.name;
+  else if (err) $("name-status").textContent = err;
+  else $("name-status").textContent = "Saved. " + $("name-status").textContent;
 });
 $("name-banner").addEventListener("submit", async (e) => {
   e.preventDefault();
