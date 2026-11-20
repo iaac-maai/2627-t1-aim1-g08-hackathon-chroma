@@ -41,176 +41,200 @@
 
   <!-- HOME: the ways in -->
   <div id="v-home" class="view">
-    <section class="panel hero">
-      <span class="kick" id="caption">Reading the sky…</span>
-      <h1>Hear the place you are in</h1>
-      <p class="muted">The colours behind this page are the sky where you are, right now. Walk with your camera and the music follows the street, read one photo, or jam with friends.</p>
-      <div class="strip" id="live-strip" aria-label="The 8 colours of the place now, shadows to highlights"></div>
-      <div class="chips">
-        <span class="chip" id="hello">Hi</span>
-        <a class="chip" href="/persona" title="Change how you listen">♪ <span class="persona-name">no type</span></a>
-        <button class="chip" id="src-loc" type="button">📍 Use my location</button>
-      </div>
-    </section>
-    <nav class="choices" aria-label="Choose">
-      <a class="choice" href="#walk"><span class="icon" aria-hidden="true">◎</span><span><b>Walk the street</b><span class="d">Camera on. The music follows what you see and your pace.</span></span><span class="go" aria-hidden="true">→</span></a>
-      <a class="choice" href="#photo"><span class="icon" aria-hidden="true">✦</span><span><b>Read a photo</b><span class="d">One photo becomes about 10 seconds of music.</span></span><span class="go" aria-hidden="true">→</span></a>
-      <a class="choice" href="#jam"><span class="icon" aria-hidden="true">⁂</span><span><b>Jam with friends</b><span class="d">One camera, the same music on every phone. Pass the camera around.</span></span><span class="go" aria-hidden="true">→</span></a>
-      <a class="choice" href="#music"><span class="icon" aria-hidden="true">♥</span><span><b>My music</b><span class="d">Your saved tracks and playlists. Share them with friends.</span></span><span class="go" aria-hidden="true">→</span></a>
-    </nav>
+    <div class="col-a">
+      <section class="panel hero">
+        <span class="kick" id="caption">Reading the sky…</span>
+        <h1>Hear the place you are in</h1>
+        <p class="muted">The colours behind this page are the sky where you are, right now. Walk with your camera and the music follows the street, read one photo, or jam with friends.</p>
+        <div class="strip" id="live-strip" aria-label="The 8 colours of the place now, shadows to highlights"></div>
+        <div class="chips">
+          <span class="chip" id="hello">Hi</span>
+          <a class="chip" href="/persona" title="Change how you listen">♪ <span class="persona-name">no type</span></a>
+          <button class="chip" id="src-loc" type="button">📍 Use my location</button>
+        </div>
+      </section>
+    </div>
+    <div class="col-b">
+      <nav class="choices" aria-label="Choose">
+        <a class="choice" href="#walk"><span class="icon" aria-hidden="true">◎</span><span><b>Walk the street</b><span class="d">Camera on. The music follows what you see and your pace.</span></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="choice" href="#photo"><span class="icon" aria-hidden="true">✦</span><span><b>Read a photo</b><span class="d">One photo becomes about 10 seconds of music.</span></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="choice" href="#jam"><span class="icon" aria-hidden="true">⁂</span><span><b>Jam with friends</b><span class="d">One camera, the same music on every phone. Pass the camera around.</span></span><span class="go" aria-hidden="true">→</span></a>
+        <a class="choice" href="#music"><span class="icon" aria-hidden="true">♥</span><span><b>My music</b><span class="d">Your saved tracks and playlists. Share them with friends.</span></span><span class="go" aria-hidden="true">→</span></a>
+      </nav>
+    </div>
   </div>
 
   <!-- FRIENDS: add by username, requests, list, chat -->
   <div id="v-friends" class="view" hidden>
     <a class="chip back" href="#home">← Home</a>
-    <section class="panel hero">
-      <span class="kick" id="me-name">Friends</span>
-      <h1>Your friends</h1>
-      <p class="muted">Find friends by their username or their email address. Chat, and start a jam together.</p>
-      <form class="field-row" id="add-form" role="search">
-        <input class="text" type="search" id="add-name" placeholder="Username or email" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Find a friend by username or email">
-        <button class="cta" type="submit" style="width:auto">Find</button>
-      </form>
-      <p class="status" id="add-status" role="status"></p>
-      <div class="list" id="find-results" aria-live="polite"></div>
-    </section>
-    <section class="panel" id="profile-panel" hidden>
-      <h2>Your name</h2>
-      <p class="muted"><small>Friends see this next to your username. You can change it once every 12 hours.</small></p>
-      <form class="field-row" id="name-form">
-        <input class="text" type="text" id="name-edit" name="name" required maxlength="60" autocomplete="name" aria-label="Your name">
-        <button class="cta" type="submit" style="width:auto">Save</button>
-      </form>
-      <p class="status" id="name-status" role="status"></p>
-    </section>
-    <section class="panel" id="requests-panel" hidden>
-      <h2>Requests</h2>
-      <div class="list" id="requests"></div>
-    </section>
-    <section class="panel" id="chat-panel" hidden>
-      <div class="row"><h2 id="chat-title">Chat</h2><button class="round" id="chat-close" type="button" aria-label="Close the chat">×</button></div>
-      <div class="chat" id="chat" aria-live="polite"></div>
-      <form class="field-row" id="chat-form">
-        <input class="text" type="text" id="chat-text" maxlength="1000" placeholder="Write a message" aria-label="Message" autocomplete="off">
-        <button class="cta" type="submit" style="width:auto">Send</button>
-      </form>
-    </section>
-    <section class="panel">
-      <h2>Friends</h2>
-      <div class="list" id="friends"><small>Loading…</small></div>
-    </section>
+    <div class="col-a">
+      <section class="panel hero fv-find">
+        <span class="kick" id="me-name">Friends</span>
+        <h1>Your friends</h1>
+        <p class="muted">Find friends by their username or their email address. Chat, and start a jam together.</p>
+        <form class="field-row" id="add-form" role="search">
+          <input class="text" type="search" id="add-name" placeholder="Username or email" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Find a friend by username or email">
+          <button class="cta" type="submit" style="width:auto">Find</button>
+        </form>
+        <p class="status" id="add-status" role="status"></p>
+        <div class="list" id="find-results" aria-live="polite"></div>
+      </section>
+      <section class="panel fv-name" id="profile-panel" hidden>
+        <h2>Your name</h2>
+        <p class="muted"><small>Friends see this next to your username. You can change it once every 12 hours.</small></p>
+        <form class="field-row" id="name-form">
+          <input class="text" type="text" id="name-edit" name="name" required maxlength="60" autocomplete="name" aria-label="Your name">
+          <button class="cta" type="submit" style="width:auto">Save</button>
+        </form>
+        <p class="status" id="name-status" role="status"></p>
+      </section>
+    </div>
+    <div class="col-b">
+      <section class="panel fv-requests" id="requests-panel" hidden>
+        <h2>Requests</h2>
+        <div class="list" id="requests"></div>
+      </section>
+      <section class="panel fv-chat" id="chat-panel" hidden>
+        <div class="row"><h2 id="chat-title">Chat</h2><button class="round" id="chat-close" type="button" aria-label="Close the chat">×</button></div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="field-row" id="chat-form">
+          <input class="text" type="text" id="chat-text" maxlength="1000" placeholder="Write a message" aria-label="Message" autocomplete="off">
+          <button class="cta" type="submit" style="width:auto">Send</button>
+        </form>
+      </section>
+      <section class="panel fv-list">
+        <h2>Friends</h2>
+        <div class="list" id="friends"><small>Loading…</small></div>
+      </section>
+    </div>
   </div>
 
   <!-- JAM: invites, start one -->
   <div id="v-jam" class="view" hidden>
     <a class="chip back" href="#home">← Home</a>
-    <section class="panel hero">
-      <span class="kick">Jam</span>
-      <h1>Jam with friends</h1>
-      <p class="muted">Up to 6 people hear the same music, made from one camera. Whoever starts the jam drives; anyone can take over the camera, and the music never stops.</p>
-      <button class="cta" id="jam-rejoin" type="button" hidden>↺ Back to the jam</button>
-    </section>
-    <section class="panel" id="invites-panel" hidden>
-      <h2>Invites</h2>
-      <div class="list" id="invites"></div>
-    </section>
-    <section class="panel">
-      <h2>Start a jam <small>pick up to 5 friends</small></h2>
-      <div class="list" id="jam-pick"><small>Loading…</small></div>
-      <button class="cta" id="jam-start" type="button"><span aria-hidden="true">⁂</span> Start the jam</button>
-      <p class="status" id="jam-status" role="status"></p>
-    </section>
+    <div class="col-a">
+      <section class="panel hero">
+        <span class="kick">Jam</span>
+        <h1>Jam with friends</h1>
+        <p class="muted">Up to 6 people hear the same music, made from one camera. Whoever starts the jam drives; anyone can take over the camera, and the music never stops.</p>
+        <button class="cta" id="jam-rejoin" type="button" hidden>↺ Back to the jam</button>
+      </section>
+    </div>
+    <div class="col-b">
+      <section class="panel" id="invites-panel" hidden>
+        <h2>Invites</h2>
+        <div class="list" id="invites"></div>
+      </section>
+      <section class="panel">
+        <h2>Start a jam <small>pick up to 5 friends</small></h2>
+        <div class="list" id="jam-pick"><small>Loading…</small></div>
+        <button class="cta" id="jam-start" type="button"><span aria-hidden="true">⁂</span> Start the jam</button>
+        <p class="status" id="jam-status" role="status"></p>
+      </section>
+    </div>
   </div>
 
   <!-- WALK: before you start, and your walks -->
   <div id="v-walk" class="view" hidden>
     <a class="chip back" href="#home">← Home</a>
-    <section class="panel hero">
-      <span class="kick">Walk mode</span>
-      <h1>Walk the street</h1>
-      <p class="muted">Point the camera at the street (or at yourself) and walk. Every few seconds Chroma reads the place, the light and the colours; the music changes with them, and your steps set the tempo.</p>
-      <div class="chips" role="group" aria-label="Which camera">
-        <button class="chip" id="cam-back" type="button" aria-pressed="true">Back camera · the street</button>
-        <button class="chip" id="cam-front" type="button" aria-pressed="false">Front camera · you</button>
-      </div>
-      <button class="cta" id="walk-start" type="button"><span aria-hidden="true">◎</span> Start walking</button>
-      <p class="status" id="walk-status" role="status"></p>
-      <p class="muted"><small>You will be asked for the camera, motion and location. The video is never recorded: only each view's colours and labels are saved with your walk.</small></p>
-    </section>
-    <section class="panel">
-      <h2>My walks <small>every view, saved</small></h2>
-      <div id="walks" class="walks"><small>Loading…</small></div>
-    </section>
+    <div class="col-a">
+      <section class="panel hero">
+        <span class="kick">Walk mode</span>
+        <h1>Walk the street</h1>
+        <p class="muted">Point the camera at the street (or at yourself) and walk. Every few seconds Chroma reads the place, the light and the colours; the music changes with them, and your steps set the tempo.</p>
+        <div class="chips" role="group" aria-label="Which camera">
+          <button class="chip" id="cam-back" type="button" aria-pressed="true">Back camera · the street</button>
+          <button class="chip" id="cam-front" type="button" aria-pressed="false">Front camera · you</button>
+        </div>
+        <button class="cta" id="walk-start" type="button"><span aria-hidden="true">◎</span> Start walking</button>
+        <p class="status" id="walk-status" role="status"></p>
+        <p class="muted"><small>You will be asked for the camera, motion and location. The video is never recorded: only each view's colours and labels are saved with your walk.</small></p>
+      </section>
+    </div>
+    <div class="col-b">
+      <section class="panel">
+        <h2>My walks <small>every view, saved</small></h2>
+        <div id="walks" class="walks"><small>Loading…</small></div>
+      </section>
+    </div>
   </div>
 
   <!-- PHOTO: read one photo, and your places -->
   <div id="v-photo" class="view" hidden>
     <a class="chip back" href="#home">← Home</a>
-    <section class="panel hero">
-      <span class="kick">Photo mode</span>
-      <h1>Read a photo</h1>
-      <p class="muted">Take a photo of a place or pick one from your library. Chroma reads it and plays about 10 seconds of music.</p>
-      <label class="cta" for="file" id="file-label"><span aria-hidden="true">✦</span> Take or upload a photo</label>
-      <input id="file" type="file" accept="image/*">
-    </section>
-    <section class="panel" id="reading" hidden>
-      <h2>Your place</h2>
-      <p id="status" class="status" role="status"></p>
-      <img id="preview" alt="Your photo">
-      <div>
-        <p class="muted"><small>Gradient map · shadows → highlights</small></p>
-        <div id="gradient" class="strip big"></div>
-      </div>
-      <div id="tags" class="tags"></div>
-      <div class="row">
-        <button class="cta light" id="play" type="button" disabled>▶ Play again</button>
-        <button class="cta" id="save-photo" type="button" disabled style="width:auto">♥ Save</button>
-        <button class="cta light" id="back-live" type="button">↺ Sky colours</button>
-      </div>
-    </section>
-    <section class="panel">
-      <h2>My places <small>still here after a reload</small></h2>
-      <div id="list" class="list"><small>Loading…</small></div>
-    </section>
+    <div class="col-a">
+      <section class="panel hero">
+        <span class="kick">Photo mode</span>
+        <h1>Read a photo</h1>
+        <p class="muted">Take a photo of a place or pick one from your library. Chroma reads it and plays about 10 seconds of music.</p>
+        <label class="cta" for="file" id="file-label"><span aria-hidden="true">✦</span> Take or upload a photo</label>
+        <input id="file" type="file" accept="image/*">
+      </section>
+    </div>
+    <div class="col-b">
+      <section class="panel" id="reading" hidden>
+        <h2>Your place</h2>
+        <p id="status" class="status" role="status"></p>
+        <img id="preview" alt="Your photo">
+        <div>
+          <p class="muted"><small>Gradient map · shadows → highlights</small></p>
+          <div id="gradient" class="strip big"></div>
+        </div>
+        <div id="tags" class="tags"></div>
+        <div class="row">
+          <button class="cta light" id="play" type="button" disabled>▶ Play again</button>
+          <button class="cta" id="save-photo" type="button" disabled style="width:auto">♥ Save</button>
+          <button class="cta light" id="back-live" type="button">↺ Sky colours</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>My places <small>still here after a reload</small></h2>
+        <div id="list" class="list"><small>Loading…</small></div>
+      </section>
+    </div>
   </div>
 
   <!-- MY MUSIC: saved tracks, playlists, shared with me -->
   <div id="v-music" class="view" hidden>
     <a class="chip back" href="#home">← Home</a>
-    <section class="panel hero">
-      <span class="kick">My music</span>
-      <h1>Tracks and playlists</h1>
-      <p class="muted">Save a photo's piece, or 10 seconds of a walk or a jam. Each track is a small compressed file (about 40 KB) plus its recipe. Send a track to a friend, or share a playlist with up to 10 friends.</p>
-      <p class="status" id="music-status" role="status"></p>
-    </section>
-    <section class="panel">
-      <h2>My tracks</h2>
-      <div class="list" id="tracks"><small>Loading…</small></div>
-    </section>
-    <section class="panel">
-      <h2>My playlists</h2>
-      <form class="field-row" id="pl-form">
-        <input class="text" type="text" id="pl-name" maxlength="60" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off">
-        <button class="cta" type="submit" style="width:auto">Create</button>
-      </form>
-      <div class="list" id="playlists"><small>Loading…</small></div>
-    </section>
-    <section class="panel" id="shared-panel" hidden>
-      <h2>Shared with me</h2>
-      <div class="list" id="shared-playlists"></div>
-    </section>
-    <section class="panel" id="pl-open" hidden aria-live="polite">
-      <div class="row"><h2 id="pl-title">Playlist</h2><button class="round" id="pl-close" type="button" aria-label="Close the playlist">×</button></div>
-      <p class="muted" id="pl-meta"></p>
-      <button class="cta" id="pl-playall" type="button">▶ Play all</button>
-      <div class="list" id="pl-tracks"></div>
-      <div id="pl-share-box" hidden>
-        <h2 style="font-size:20px">Share with friends <small>up to 10</small></h2>
-        <div class="list" id="pl-share"></div>
-        <button class="cta light" id="pl-share-save" type="button">Save sharing</button>
-      </div>
-    </section>
-    <audio id="player" preload="none"></audio>
+    <div class="col-a">
+      <section class="panel hero">
+        <span class="kick">My music</span>
+        <h1>Tracks and playlists</h1>
+        <p class="muted">Save a photo's piece, or 10 seconds of a walk or a jam. Each track is a small compressed file (about 40 KB) plus its recipe. Send a track to a friend, or share a playlist with up to 10 friends.</p>
+        <p class="status" id="music-status" role="status"></p>
+      </section>
+    </div>
+    <div class="col-b">
+      <section class="panel">
+        <h2>My tracks</h2>
+        <div class="list" id="tracks"><small>Loading…</small></div>
+      </section>
+      <section class="panel">
+        <h2>My playlists</h2>
+        <form class="field-row" id="pl-form">
+          <input class="text" type="text" id="pl-name" maxlength="60" placeholder="New playlist name" aria-label="New playlist name" autocomplete="off">
+          <button class="cta" type="submit" style="width:auto">Create</button>
+        </form>
+        <div class="list" id="playlists"><small>Loading…</small></div>
+      </section>
+      <section class="panel" id="shared-panel" hidden>
+        <h2>Shared with me</h2>
+        <div class="list" id="shared-playlists"></div>
+      </section>
+      <section class="panel" id="pl-open" hidden aria-live="polite">
+        <div class="row"><h2 id="pl-title">Playlist</h2><button class="round" id="pl-close" type="button" aria-label="Close the playlist">×</button></div>
+        <p class="muted" id="pl-meta"></p>
+        <button class="cta" id="pl-playall" type="button">▶ Play all</button>
+        <div class="list" id="pl-tracks"></div>
+        <div id="pl-share-box" hidden>
+          <h2 style="font-size:20px">Share with friends <small>up to 10</small></h2>
+          <div class="list" id="pl-share"></div>
+          <button class="cta light" id="pl-share-save" type="button">Save sharing</button>
+        </div>
+      </section>
+      <audio id="player" preload="none"></audio>
+    </div>
   </div>
 
   <section class="panel">
@@ -224,6 +248,16 @@
   <div class="walk-top">
     <span class="brand">Chroma</span>
     <span style="margin-right:auto"></span>
+    <div class="rec-ctl" id="rec-ctl" role="group" aria-label="Record a video">
+      <span class="rec-pick" id="rec-pick" hidden>
+        <button class="round" id="rec-story" type="button" aria-pressed="true" aria-label="Story, 9:16"></button>
+        <button class="round" id="rec-post" type="button" aria-pressed="false" aria-label="Post, 4:5"></button>
+      </span>
+      <span class="rec-time" id="rec-time" hidden><i></i><b id="rec-clock">0:00</b></span>
+      <button class="round" id="rec-pause" type="button" aria-label="Pause" hidden></button>
+      <button class="round" id="rec-stop" type="button" aria-label="Stop" hidden></button>
+      <button class="round" id="rec-go" type="button" aria-label="Record a video"></button>
+    </div>
     <button class="round" id="flip" type="button" aria-label="Switch between the back and front camera">⇆</button>
     <button class="round info-open" type="button" aria-label="What Chroma is reading">i</button>
   </div>
@@ -247,6 +281,15 @@
 
 <iframe id="engine" title="Music engine" allow="autoplay" style="position:fixed;width:1px;height:1px;border:0;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"></iframe>
 
+<aside class="sheet rec-sheet" id="rec-sheet" hidden aria-label="Your video">
+  <video id="rec-video" playsinline controls loop></video>
+  <div class="rec-acts">
+    <button class="round" id="rec-trash" type="button" aria-label="Delete"></button>
+    <button class="round" id="rec-save" type="button" aria-label="Save to this device"></button>
+    <button class="round big" id="rec-share" type="button" aria-label="Share to Instagram or another app"></button>
+  </div>
+</aside>
+
 <aside class="sheet" id="sheet" hidden>
   <div class="row"><h2>What Chroma reads</h2><button class="round" id="sheet-close" type="button" aria-label="Close">×</button></div>
   <dl id="facts"></dl>
@@ -256,6 +299,7 @@
 import { livingGradient } from "/chroma-gradient.js";
 import { startWalk, askSensorPermission } from "/engine/walk.js";
 import { JamClient } from "/jam.js";
+import { makeRecorder, ICON } from "/recorder.js";
 const $ = (id) => document.getElementById(id);
 const lab = (v) => (v && typeof v === "object" ? v.label : v) || "?";
 const nice = (s) => String(s || "").replace(/_/g, " ");
@@ -265,6 +309,59 @@ let lastCard = null, liveState = null;
 
 // ── 1. the living gradient behind the page: the sky now (or a photo's colours, or the camera while walking)
 const g = livingGradient({ canvas: $("field"), grain: $("grain") });
+
+// ── video recorder (walk and jam): camera + music, Instagram Story 9:16 or Post 4:5; icons only
+const VREC = makeRecorder({
+  video: () => g.video(),
+  sky: () => $("field"),
+  getAudio: () => { try { return engineWin?.chromaStream?.(); } catch { return null; } },
+  getLook: () => ({ genre: $("w-genre").textContent.replace(/…$/, "").trim().replace(/(^|\s)\S/g, (c) => c.toUpperCase()), colours: [...$("w-strip").children].map((s) => getComputedStyle(s).backgroundColor) }),
+});
+for (const [id, icon] of [["rec-go", "rec"], ["rec-story", "story"], ["rec-post", "post"], ["rec-pause", "pause"], ["rec-stop", "stop"], ["rec-trash", "trash"], ["rec-save", "save"], ["rec-share", "share"]]) $(id).innerHTML = ICON[icon];
+let recTick = 0, recUrl = null;
+function recUi() {
+  const s = VREC.state, idle = s === "idle", picking = idle && !$("rec-pick").hidden;
+  $("rec-go").innerHTML = idle && !picking ? ICON.rec : idle ? ICON.rec : "";
+  $("rec-go").hidden = !idle;
+  $("rec-go").classList.toggle("armed", picking);
+  $("rec-go").setAttribute("aria-label", picking ? "Start recording" : "Record a video");
+  $("rec-time").hidden = idle; $("rec-pause").hidden = idle; $("rec-stop").hidden = idle;
+  $("walklive").classList.toggle("recording", !idle);
+  $("rec-pause").innerHTML = s === "paused" ? ICON.resume : ICON.pause;
+  $("rec-pause").setAttribute("aria-label", s === "paused" ? "Resume" : "Pause");
+  $("rec-time").classList.toggle("paused", s === "paused");
+  $("rec-story").setAttribute("aria-pressed", VREC.format === "story"); $("rec-post").setAttribute("aria-pressed", VREC.format === "post");
+}
+const clock = () => { const t = Math.floor(VREC.elapsed()); $("rec-clock").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+$("rec-go").onclick = () => {
+  if ($("rec-pick").hidden) { $("rec-pick").hidden = false; return recUi(); }   // first tap: choose Story or Post
+  unlockSound();
+  try { VREC.start(); } catch (e) { console.warn(e); $("rec-pick").hidden = true; return recUi(); }
+  $("rec-pick").hidden = true; clock(); recTick = setInterval(clock, 250); recUi();
+};
+$("rec-story").onclick = () => { VREC.format = "story"; recUi(); };
+$("rec-post").onclick = () => { VREC.format = "post"; recUi(); };
+$("rec-pause").onclick = () => { VREC.state === "paused" ? VREC.resume() : VREC.pause(); recUi(); };
+async function recFinish() {
+  clearInterval(recTick);
+  const blob = await VREC.stop(); recUi(); if (!blob?.size) return;
+  if (recUrl) URL.revokeObjectURL(recUrl);
+  recUrl = URL.createObjectURL(blob);
+  $("rec-video").src = recUrl; $("rec-sheet").hidden = false; $("rec-sheet").classList.toggle("post", VREC.format === "post");
+}
+$("rec-stop").onclick = recFinish;
+const recFile = () => new File([VREC.blob], VREC.fileName(), { type: VREC.blob.type });
+$("rec-save").onclick = () => { const a = Object.assign(document.createElement("a"), { href: recUrl, download: VREC.fileName() }); document.body.append(a); a.click(); a.remove(); };
+$("rec-share").onclick = async () => {
+  const f = recFile();
+  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} }
+  else $("rec-save").click();   // no share sheet here (most computers): save it, then post it from the phone or the Instagram site
+};
+$("rec-trash").onclick = () => { $("rec-sheet").hidden = true; $("rec-video").removeAttribute("src"); if (recUrl) URL.revokeObjectURL(recUrl); recUrl = null; VREC.blob = null; };
+// leaving the walk or the jam while recording: stop and show the video
+new MutationObserver(() => { if ($("walklive").hidden) { $("rec-pick").hidden = true; if (VREC.state !== "idle") recFinish(); else recUi(); } })
+  .observe($("walklive"), { attributes: true, attributeFilter: ["hidden"] });
+recUi();
 g.ambient();
 $("src-loc").onclick = async () => { $("src-loc").textContent = "📍 Locating…"; await g.ambient(true); $("src-loc").textContent = "📍 Use my location"; };
 $("back-live").onclick = () => g.ambient();
@@ -294,6 +391,8 @@ function facts() {
 }
 document.querySelectorAll(".info-open").forEach((b) => { b.onclick = () => { facts(); $("sheet").hidden = false; }; });
 $("sheet-close").onclick = () => { $("sheet").hidden = true; };
+// tap the dimmed area around the card to close it
+document.addEventListener("pointerdown", (e) => { if (!$("sheet").hidden && !$("sheet").contains(e.target) && !e.target.closest(".info-open")) $("sheet").hidden = true; });
 
 // ── 2. the music engine (Bo's), loaded early in a hidden frame so a tap can start the sound at once
 let engineWin = null;

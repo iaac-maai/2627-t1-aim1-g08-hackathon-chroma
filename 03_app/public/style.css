@@ -97,7 +97,7 @@ input[type=password] { flex: 1; min-width: 0; font: inherit; font-size: 16px; pa
 
 /* info sheet */
 .sheet { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  width: min(calc(100% - 32px), 520px); max-height: 75svh; overflow: auto; background: rgba(255, 255, 255, .94); border-radius: var(--radius); padding: 18px; box-shadow: 0 16px 48px rgba(0, 0, 0, .18); display: grid; gap: 10px; }
+  width: min(calc(100% - 32px), 520px); max-height: 75svh; overflow: auto; background: #fff; border-radius: var(--radius); padding: 18px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35), 0 16px 48px rgba(0, 0, 0, .18); display: grid; gap: 10px; }
 .sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
 .sheet dt { color: var(--ink-soft); }
 .sheet dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -164,3 +164,43 @@ body.live main { display: none; }               /* walking or jamming: only the 
 footer { position: relative; z-index: 1; text-align: center; font-size: 12px; color: var(--ink-soft); padding: 4px 16px 24px; }
 footer a { text-underline-offset: 3px; }
 @media (min-width: 900px) { main { max-width: 600px; } }
+
+/* every screen: the same 14 px gap between cards as the page itself, so cards never touch */
+.view { display: grid; gap: 14px; align-content: start; min-width: 0; }
+
+
+/* phone: one column, as designed. The two wrappers only matter on a computer */
+.col-a, .col-b { display: contents; }
+
+/* computer (web page): the same cards, side by side. Left: the screen's title card (stays in view). Right: everything you do */
+@media (min-width: 900px) {
+  main:has(> .view:not([hidden])) { max-width: 1080px; }
+  .view { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 14px; align-items: start; }
+  .view > .back { grid-column: 1 / -1; }
+  .col-a, .col-b { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .col-a { position: sticky; top: 14px; }
+}
+/* empty search results and notes take no space (no gap at the bottom of a card) */
+#add-status:empty, #find-results:empty, #name-status:empty, #music-status:empty, #walk-status:empty, #jam-status:empty { display: none; }
+
+/* video recorder: icon controls in the walk/jam top bar, like Instagram (no words) */
+.rec-ctl { display: flex; align-items: center; gap: 8px; }
+.rec-ctl .round, .rec-acts .round { color: var(--ink); }
+.rec-ctl .round svg, .rec-acts .round svg { display: block; }
+.rec-pick { display: flex; gap: 8px; }
+.rec-pick .round[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+#rec-go.armed { box-shadow: 0 0 0 3px rgba(255, 59, 48, .35); }
+.rec-time { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--frost-strong); border: 1px solid var(--frost-line);
+  font: 600 14px var(--sans); font-variant-numeric: tabular-nums; }
+.rec-time i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; animation: rec-blink 1s steps(2) infinite; }
+.rec-time.paused i { animation: none; opacity: .4; }
+@keyframes rec-blink { 50% { opacity: .25; } }
+.rec-sheet { z-index: 12; justify-items: center; }
+.rec-sheet video { width: auto; max-width: 100%; max-height: 58svh; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+.rec-sheet.post video { aspect-ratio: 4 / 5; }
+.rec-acts { display: flex; gap: 16px; align-items: center; justify-content: center; }
+.rec-acts .round { width: 48px; height: 48px; }
+.rec-acts .round.big { width: 56px; height: 56px; background: var(--ink); color: #fff; border-color: var(--ink); }
+/* very narrow phones (iPhone SE): while recording, the wordmark steps aside so every control fits on screen */
+@media (max-width: 360px) { .walklive.recording .walk-top .brand { display: none; } .walk-top { gap: 6px; } .rec-ctl { gap: 6px; } }
+#w-views { white-space: nowrap; }
