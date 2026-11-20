@@ -1,4 +1,5 @@
-// GET  /api/jams                 -> {active: the jam I am in (or null), invites: jams my friends asked me to join}
+// GET  /api/jams                 -> {active: the jam I am in (or null), invites: jams my friends asked me to join,
+//                                    left: a jam I left that is still going (so I can rejoin it), or null}
 // POST /api/jams {friends: [ids]} -> start a jam with up to 5 friends; I am the driver (my camera makes the music)
 import { json, now } from "../../_lib/auth.js";
 import { needAccount, areFriends, body } from "../../_lib/social.js";
@@ -17,7 +18,14 @@ export async function onRequestGet({ env, data }) {
       WHERE m.user_id = ? AND m.status = 'invited' AND j.ended_at IS NULL AND j.started_at > ?
       ORDER BY j.started_at DESC`,
   ).bind(me, new Date(Date.now() - 6 * 3600e3).toISOString()).all();
-  return json({ active: active ? (await jamState(env, active, active.seq)).jam : null, invites, now: Date.now() });
+  const left = active ? null : await env.DB.prepare(
+    `SELECT j.id, j.started_at, m.left_at, u.username AS driver_username, u.name AS driver_name,
+            (SELECT COUNT(*) FROM jam_members x WHERE x.jam_id = j.id AND x.status = 'joined') AS listening
+       FROM jam_members m JOIN jams j ON j.id = m.jam_id JOIN users u ON u.id = j.driver_id
+      WHERE m.user_id = ? AND m.status = 'left' AND m.joined_at IS NOT NULL AND j.ended_at IS NULL AND j.started_at > ?
+      ORDER BY m.left_at DESC LIMIT 1`,
+  ).bind(me, new Date(Date.now() - 6 * 3600e3).toISOString()).first();
+  return json({ active: active ? (await jamState(env, active, active.seq)).jam : null, invites, left: left || null, now: Date.now() });
 }
 
 export async function onRequestPost({ request, env, data }) {

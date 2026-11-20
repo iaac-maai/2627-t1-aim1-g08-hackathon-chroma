@@ -23,6 +23,7 @@ export const ICON = {
 };
 
 export function makeRecorder({ video, sky, getAudio, getLook }) {
+  const FADE_MS = 900;   // when the camera changes hands in a jam: the colours and the camera cross-fade, no cut
   const R = { state: "idle", format: "story", rec: null, chunks: [], t0: 0, paid: 0, pausedAt: 0, raf: 0, canvas: null, blob: null, type: "" };
   const serif = getComputedStyle(document.documentElement).getPropertyValue("--serif") || "Georgia, serif";
   const sans = getComputedStyle(document.documentElement).getPropertyValue("--sans") || "system-ui, sans-serif";
@@ -36,10 +37,19 @@ export function makeRecorder({ video, sky, getAudio, getLook }) {
   }
   function draw() {
     const c = R.canvas, ctx = c.getContext("2d"), W = c.width, H = c.height, v = video();
-    ctx.fillStyle = "#111"; ctx.fillRect(0, 0, W, H);
-    if (v?.videoWidth) cover(ctx, v, v.videoWidth, v.videoHeight, W, H, v.classList.contains("mirror"));
-    else { const s = sky(); if (s?.width) cover(ctx, s, s.width, s.height, W, H, false); }
-    const look = getLook();   // {genre, colours[]}
+    // the picture: my camera when I hold it, otherwise the live colours (in a jam: the colours the driver's camera sees)
+    const src = v?.videoWidth ? "cam" : "sky";
+    const b = R.base.getContext("2d");
+    if (R.src && src !== R.src) { R.prev.getContext("2d").drawImage(R.base, 0, 0); R.fadeAt = performance.now(); }
+    R.src = src;
+    b.fillStyle = "#111"; b.fillRect(0, 0, W, H);
+    if (src === "cam") cover(b, v, v.videoWidth, v.videoHeight, W, H, v.classList.contains("mirror"));
+    else { const s = sky(); if (s?.width) cover(b, s, s.width, s.height, W, H, false); }
+    const f = R.fadeAt ? Math.min(1, (performance.now() - R.fadeAt) / FADE_MS) : 1;
+    if (f < 1) { ctx.drawImage(R.prev, 0, 0); ctx.globalAlpha = f * f * (3 - 2 * f); }
+    ctx.drawImage(R.base, 0, 0); ctx.globalAlpha = 1;
+    if (f >= 1) R.fadeAt = 0;
+    const look = getLook();   // {genre, colours[], tag}
     // a soft shade at the bottom, then the style and the colours of the view (like the walk screen's dock)
     const g = ctx.createLinearGradient(0, H * 0.7, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.45)");
     ctx.fillStyle = g; ctx.fillRect(0, H * 0.7, W, H * 0.3);
@@ -53,6 +63,7 @@ export function makeRecorder({ video, sky, getAudio, getLook }) {
     ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 12;
     if (look.genre) { ctx.font = `400 64px ${serif}`; ctx.fillText(look.genre, pad, barY - 28); }
     ctx.font = `500 40px ${serif}`; ctx.fillText("Chroma", pad, pad + 40);
+    if (look.tag) { ctx.font = `500 30px ${sans}`; ctx.fillText(look.tag, pad, pad + 88); }   // in a jam: whose camera it is
     ctx.shadowBlur = 0;
     R.raf = requestAnimationFrame(draw);
   }
@@ -61,7 +72,8 @@ export function makeRecorder({ video, sky, getAudio, getLook }) {
 
   R.start = () => {
     const f = FORMATS[R.format];
-    R.canvas = Object.assign(document.createElement("canvas"), { width: f.w, height: f.h });
+    const make = () => Object.assign(document.createElement("canvas"), { width: f.w, height: f.h });
+    R.canvas = make(); R.base = make(); R.prev = make(); R.src = null; R.fadeAt = 0;
     cancelAnimationFrame(R.raf); draw();
     const stream = R.canvas.captureStream(30);
     try { for (const t of getAudio()?.getAudioTracks() || []) stream.addTrack(t); } catch {}

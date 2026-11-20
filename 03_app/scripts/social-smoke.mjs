@@ -87,7 +87,12 @@ check("B's view saved under the jam", (await B.call("GET", `/api/jams/${jamId}?s
 check("C declines", (await C.call("POST", `/api/jams/${jamId}/leave`)).status === 200);
 check("B (driver) leaves → camera passes to A", (await B.call("POST", `/api/jams/${jamId}/leave`)).status === 200
   && (await A.call("GET", `/api/jams/${jamId}`)).data.jam.driver.username === users.A);
+const bLeft = (await B.call("GET", "/api/jams")).data;
+check("B left a jam that is still going → offered to rejoin", !bLeft.active && bLeft.left?.id === jamId && bLeft.left.driver_username === users.A);
+check("B rejoins", (await B.call("POST", `/api/jams/${jamId}/join`)).status === 200 && (await B.call("GET", "/api/jams")).data.active?.id === jamId);
+check("B leaves again", (await B.call("POST", `/api/jams/${jamId}/leave`)).status === 200);
 check("A ends the jam", (await A.call("POST", `/api/jams/${jamId}/end`)).status === 200);
+check("after the jam ends, no rejoin is offered", (await B.call("GET", "/api/jams")).data.left === null);
 const endState = (await A.call("GET", `/api/jams/${jamId}?since=0`)).data;
 check("jam is over, with an end event", !!endState.jam.ended_at && endState.events.some((e) => e.type === "end"));
 check("events after the end → 410", (await A.json("POST", `/api/jams/${jamId}/event`, { type: "tempo", bpm: 100 })).status === 410);

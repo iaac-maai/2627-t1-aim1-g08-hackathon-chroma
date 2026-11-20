@@ -320,7 +320,8 @@ const VREC = makeRecorder({
   video: () => g.video(),
   sky: () => $("field"),
   getAudio: () => { try { return engineWin?.chromaStream?.(); } catch { return null; } },
-  getLook: () => ({ genre: $("w-genre").textContent.replace(/…$/, "").trim().replace(/(^|\s)\S/g, (c) => c.toUpperCase()), colours: [...$("w-strip").children].map((s) => getComputedStyle(s).backgroundColor) }),
+  getLook: () => ({ genre: $("w-genre").textContent.replace(/…$/, "").trim().replace(/(^|\s)\S/g, (c) => c.toUpperCase()), colours: [...$("w-strip").children].map((s) => getComputedStyle(s).backgroundColor),
+    tag: J.on ? (J.role === "driver" ? "jam · my camera" : `jam · @${J.driver?.username ?? "a friend"}'s camera`) : "" }),
 });
 for (const [id, icon] of [["rec-go", "rec"], ["rec-story", "story"], ["rec-post", "post"], ["rec-pause", "pause"], ["rec-stop", "stop"], ["rec-trash", "trash"], ["rec-save", "save"], ["rec-share", "share"]]) $(id).innerHTML = ICON[icon];
 let recTick = 0, recUrl = null;
@@ -862,16 +863,18 @@ const J = { on: false, id: null, client: null, role: null, driver: null, people:
 async function pollJams() {
   if (!ME || ME.admin || J.on) { $("jam-banner").hidden = true; return; }
   const r = await fetch("/api/jams"); if (!r.ok) return;
-  const { active, invites } = await r.json();
-  J.active = active; J.invites = invites;
+  const { active, invites, left } = await r.json();
+  J.active = active; J.invites = invites; J.left = left;
   const inv = invites[0];
-  $("jam-banner").hidden = !(active || inv);
+  $("jam-banner").hidden = !(active || inv || left);
   if (active) { $("jam-banner-text").textContent = `You are in a jam with @${active.driver?.username ?? "friends"} driving.`; $("jam-banner-go").textContent = "Back to it"; $("jam-banner-go").onclick = () => joinJam(active.id, true); }
   else if (inv) { $("jam-banner-text").textContent = `@${inv.driver_username} started a jam${inv.listening > 1 ? ` · ${inv.listening} listening` : ""}.`; $("jam-banner-go").textContent = "Join"; $("jam-banner-go").onclick = () => joinJam(inv.id); }
+  else if (left) { $("jam-banner-text").textContent = `You left the jam with @${left.driver_username} driving. It is still going${left.listening ? ` · ${left.listening} listening` : ""}.`; $("jam-banner-go").textContent = "↺ Rejoin"; $("jam-banner-go").onclick = () => joinJam(left.id); }
   if (!$("v-jam").hidden) renderJamView();
 }
 function renderJamView() {
-  $("jam-rejoin").hidden = !J.active;
+  $("jam-rejoin").hidden = !(J.active || J.left);
+  $("jam-rejoin").textContent = J.active ? "↺ Back to the jam" : "↺ Rejoin the jam";
   $("invites-panel").hidden = !J.invites.length;
   $("invites").innerHTML = J.invites.map((j) => `<div class="person"><span class="avatar">${esc(j.driver_username[0])}</span>
     <span class="who"><b>@${esc(j.driver_username)}</b><small>started ${ago(j.started_at)}${j.listening > 1 ? ` · ${j.listening} listening` : ""}</small></span>
@@ -898,7 +901,7 @@ async function loadJamView() {
     $("jam-status").textContent = n > 5 ? "A jam is up to 6 people: pick at most 5 friends." : "";
   });
 }
-$("jam-rejoin").onclick = () => J.active && joinJam(J.active.id, true);
+$("jam-rejoin").onclick = () => J.active ? joinJam(J.active.id, true) : J.left && joinJam(J.left.id);
 $("jam-start").onclick = async () => {
   const ids = [...$("jam-pick").querySelectorAll("input:checked")].map((i) => i.value);
   if (!ids.length) { $("jam-status").textContent = "Pick at least one friend."; return; }
