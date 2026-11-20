@@ -1,9 +1,0 @@
-# Render "Blueprint" for the class demo: a static site with the Chroma Gradient Map prototype.
-# The full app (model server + UI) gets added here on Friday.
-services:
-  - type: web
-    name: chroma
-    runtime: static
-    rootDir: 01_autoencoder/prototype/site
-    buildCommand: echo "static site, no build"
-    staticPublishPath: .

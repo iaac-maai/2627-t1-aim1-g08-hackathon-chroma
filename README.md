@@ -32,11 +32,11 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
    warm, colourful and contrasted it is.
 2. **Scene card.** Everything is packed into one small JSON file: the agreed format between
    the image side, the app and the music
-   ([format](music/scene-card/README.md)).
+   ([format](03_app/music/scene-card/README.md)).
 3. **Make the music.** The music is composed live in the browser (Tone.js), not taken from a library of songs.
    The place picks the genre family, the photo's feeling and your walking speed pick one of 38 styles, and the
    colours pick the key and chords. It plays on synths plus recorded drum kits and a real piano. Full
-   explanation: [`music/ENGINE.md`](music/ENGINE.md).
+   explanation: [`03_app/music/ENGINE.md`](03_app/music/ENGINE.md).
 
 ### Place → genre
 
@@ -69,7 +69,9 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 | Folder | What it is |
 |---|---|
 | [`01_autoencoder/`](01_autoencoder/) | Image side: preparing the photo data (Places365, our own photos, Wikimedia Commons), recognising the place, measuring colours and gradient maps, plus a gradient map prototype |
-| [`music/`](music/) | Music side: the scene card format, the music engine (feelings, 38 styles, composer, walk mode, listener personality) and its player, the source of `03_app/public/live`; see [`ENGINE.md`](music/ENGINE.md) |
+| [`02_model_server/`](02_model_server/) | The model server (Gradio + ONNX on Render): `app.py`, `render.yaml`, `call_api.ipynb` |
+| [`03_app/`](03_app/) | The app on Cloudflare Pages (live at chroma-jam.pages.dev), its diagrams, and the music engine source in [`03_app/music/`](03_app/music/) (see [`ENGINE.md`](03_app/music/ENGINE.md)) |
+| [`04_final/`](04_final/) | Final README, three diagrams, three statements, `PROOFS.md` |
 | [`impulse/`](impulse/) | Our impulse talk |
 
 ## Try it
@@ -96,8 +98,8 @@ To rebuild the photo data, follow [`01_autoencoder/data_prep/README.md`](01_auto
 
 | Day | Folder | Status |
 |---|---|---|
-| Mon | [`01_autoencoder/`](01_autoencoder/) · [`music/`](music/) | done |
-| Tue | model server: [`01_autoencoder/model_app/`](01_autoencoder/model_app/) | done, live on Render |
+| Mon | [`01_autoencoder/`](01_autoencoder/) | done |
+| Tue | [`02_model_server/`](02_model_server/) | done, live on Render |
 | Wed | [`03_app/`](03_app/) | done, live on Cloudflare Pages |
 | Thu | [`04_final/`](04_final/): **final README, diagrams, proofs** | done |
 

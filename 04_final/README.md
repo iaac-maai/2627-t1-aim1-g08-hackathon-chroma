@@ -24,6 +24,8 @@ same walk on the same beat, and anyone in the jam can take over the camera. That
 The app runs on Bhavini's Cloudflare account with its own D1 database (`chroma-jam-db`), deployed with
 `03_app/scripts/deploy-chroma-jam.sh`. The older chroma-team8.pages.dev still runs the version before accounts and jams.
 
+**The final app's code is in [`../03_app/`](../03_app/)** (the same code that runs at chroma-jam.pages.dev).
+
 ## Diagrams
 
 In [`diagrams/`](diagrams/). Every arrow is checked against the code.
@@ -51,7 +53,7 @@ Proofs (database, 401 lock, Render, no secrets): [`PROOFS.md`](PROOFS.md).
 | Listener type | `persona` cookie (7 days), copied into each row's `persona` column | cookie: per browser; column: yes |
 | Login | `session` cookie = user id + expiry + HMAC signature (HttpOnly, 7 days); the signing key and the team password are Cloudflare secrets | per browser |
 | The music | made in the browser (Tone.js) from the card; only a saved track keeps a small recording | only when saved |
-| Model and search library | Hugging Face (`chroma_ae.onnx`), downloaded by Render at build; `library_latent.npy` + `library.csv` in `01_autoencoder/model_app/` | yes |
+| Model and search library | Hugging Face (`chroma_ae.onnx`), downloaded by Render at build; `library_latent.npy` + `library.csv` in `02_model_server/` | yes |
 | Model server memory | Render | no (sleeps after 15 min) |
 
 No R2: it needs a payment card, so photos are small BLOBs in D1 (max 1 MB per upload, D1 rows hold up to 2 MB).
@@ -115,5 +117,5 @@ tracks and shared playlists (done on Friday) into a feed of places your friends 
 - **Jams poll the server about once a second** (no WebSockets on Pages Functions), so a change is announced 2.5 s ahead.
   A jam ends if the driver's phone is silent for a minute.
 - **Walk sensors need a phone:** steps and compass need motion permission (iPhone asks after a tap). On a laptop the photo and chance pick the style.
-- **The old team password is in the git history** (Tuesday's `HANDIN.md`). It is removed from the file, but it still logs in
-  as the team admin. Change it before the hand-in (see `PROOFS.md` §4).
+- **The old team password is in the git history** (Tuesday's `HANDIN.md`). It does not work on chroma-jam (a new
+  team password is set there as a Cloudflare secret); it still works on the older chroma-team8 until Akshat changes it (see `PROOFS.md` §4).

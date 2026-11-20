@@ -61,12 +61,12 @@ flowchart LR
 | jam check-in and events | `public/jam.js` ↔ `functions/api/jams/`, `_lib/jam.js` (`addEvent`: `apply_at` = now + 2.5 s) |
 | Functions → Render, with retry | `functions/_lib/model.js` (`startJob`, `readJob`), `MODEL_URL` in `wrangler.toml` |
 | wake on page load | `functions/api/wake.js` |
-| Gradio → ONNX + library | `01_autoencoder/model_app/app.py` (`ort.InferenceSession`, `library_latent.npy`) |
+| Gradio → ONNX + library | `02_model_server/app.py` (`ort.InferenceSession`, `library_latent.npy`) |
 | Functions ↔ D1 | `api/predict.js` (INSERT `scenes`), `gradio_api/call/predict/[id].js` (INSERT `live_views`), `api/history.js`, `api/live.js`, `api/images/[id].js` (SELECT); tables in `03_app/schema.sql`; binding `DB` in `wrangler.toml` |
 | page / player → Tone.js | `index.html` `play()`, `Bo/src/chroma.js` |
 | samples from tonejs.github.io | `Bo/src/chroma.js` (drum samples, Salamander piano) |
-| Hugging Face → Render at build | `render.yaml` `buildCommand` (`curl … /resolve/main/chroma_ae.onnx`) |
-| GitHub → Render | `render.yaml` (`rootDir`, Blueprint) |
+| Hugging Face → Render at build | `02_model_server/render.yaml` `buildCommand` (`curl … /resolve/main/chroma_ae.onnx`) |
+| GitHub → Render | `02_model_server/render.yaml` (`rootDir`, Blueprint) |
 
 **Not drawn, on purpose:** the optional "Offline places" button in the live player loads CLIP in the browser
 (`Bo/src/offline.js`: transformers.js from jsDelivr, model `Xenova/clip-vit-base-patch32` from Hugging Face). It is

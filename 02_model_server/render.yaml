@@ -1,0 +1,15 @@
+# Render "Blueprint": creates the Chroma model server from this folder in one step.
+# render.com → New → Blueprint → this repository → Apply. Region Frankfurt, free plan (sleeps after 15 min).
+services:
+  - type: web
+    name: team8-chroma-model
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: 02_model_server
+    buildCommand: pip install -r requirements.txt && curl -fsSL -o chroma_ae.onnx https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae/resolve/main/chroma_ae.onnx
+    startCommand: python app.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"

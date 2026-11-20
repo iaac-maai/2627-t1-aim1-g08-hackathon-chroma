@@ -5,7 +5,7 @@
 
 This folder is everything that happens to a photo **before** the music: it is cleaned, labelled,
 measured and compressed by an autoencoder, so that the app can send the music a
-[scene card](../music/scene-card/README.md) (place, time of day, colours).
+[scene card](../03_app/music/scene-card/README.md) (place, time of day, colours).
 
 It works on a photo of **any city**. The model learns from 36,500 photos of places from all over the
 world. **Barcelona** is our home city: the demo photos, our own photos and the Wikimedia set are from here.
@@ -65,7 +65,7 @@ Our six places and the Places365 categories they come from:
 | metro | subway_station/platform | 100 | 84 |
 | airport | airport_terminal | 100 | 87 |
 
-> ⚠️ The [scene card](../music/scene-card/README.md) expects 7 places (green, street, transit, club,
+> ⚠️ The [scene card](../03_app/music/scene-card/README.md) expects 7 places (green, street, transit, club,
 > market, waterfront, square). Mapping: market → market, street → street, beach → waterfront,
 > metro and airport → transit, mountains → green. **club** and **square** have no photos yet;
 > Places365 has `bar`, `discotheque` and `plaza` to add them.
@@ -184,7 +184,7 @@ warmth changing smoothly across it.
 ![Latent map](figures/05_latent_map.png)
 
 **For the server:** the ONNX model takes `(N, 3, 64, 64)` and returns the reconstruction and the
-normalised latent vector (ONNX = PyTorch, max difference 7 × 10⁻⁷). `model_app/` holds the ONNX file, `chroma_ae_config.json` and the library
+normalised latent vector (ONNX = PyTorch, max difference 7 × 10⁻⁷). `model_app/` holds the ONNX file and `chroma_ae_config.json`; the model server and its library are in [`../02_model_server/`](../02_model_server/)
 (latent vectors and labels, no photos). The notebook checks that ONNX gives the same numbers as PyTorch.
 
 **Hugging Face:** [iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae) (ONNX model, search library, model card with figures and a *How to use* snippet).

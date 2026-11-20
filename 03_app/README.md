@@ -1,6 +1,6 @@
 # 03 · Chroma app on Cloudflare
 
-**Public URL:** https://chroma-team8.pages.dev
+**Public URL:** https://chroma-jam.pages.dev (the final app; the Wednesday version ran at chroma-team8.pages.dev)
 
 ## What the app does
 
@@ -57,7 +57,7 @@ Local test: copy `.dev.vars.example` to `.dev.vars`, then `npm run db:local` and
 ## Diagrams
 
 `diagrams/` (also on Miro): two user stories, the system diagram, two sequence diagrams.
-Source: [`../HANDIN.md`](../HANDIN.md).
+See [`diagrams/README.md`](diagrams/README.md).
 
 ## Compare: diagrams vs the app we built
 

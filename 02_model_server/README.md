@@ -1,17 +1,19 @@
 # Chroma model server
 
-One photo of a place in, one **scene card** out (the contract in `Bo/scene-card/README.md`, version 2).
+**Public URL:** https://team8-chroma-model.onrender.com · **API notebook:** [`call_api.ipynb`](call_api.ipynb) (calls the server and prints the scene card).
+
+One photo of a place in, one **scene card** out (the contract in [`../03_app/music/scene-card/README.md`](../03_app/music/scene-card/README.md), version 2).
 Gradio page for people, `/predict` API for programs (Bhavini's app). ONNX Runtime + numpy only:
 about 180 MB of memory, so it fits Render's free plan.
 
 | Scene card field | How it is made |
 |---|---|
-| `mood` (brightness, warmth −1..1, saturation, contrast, n_colours) | measured from the pixels, same formulas as `data_prep/extract_palette.py` |
+| `mood` (brightness, warmth −1..1, saturation, contrast, n_colours) | measured from the pixels, same formulas as `../01_autoencoder/data_prep/extract_palette.py` |
 | `stops` `[hex, weight, y]` | the palette (k-means in Lab), top of the image → bottom |
-| `gradient` (8 colours) | the gradient map, same as `data_prep/extract_gradient.py` |
+| `gradient` (8 colours) | the gradient map, same as `../01_autoencoder/data_prep/extract_gradient.py` |
 | `place`, `time`, `season` (+ confidence) | our own place model if `place_model.onnx` is here; otherwise the autoencoder (`chroma_ae.onnx`) finds the 10 most similar library scenes; they vote, weighted by similarity. Confidence = share of the vote |
-| `layers` (top, middle, ground: colour, brightness, saturation, detail), `scan` (16 steps left → right), `detail` | measured from the pixels; for melody, bass, rhythm (see `../../MUSIC_LAYERS.md`) |
-| `indoor` | only with our own place model (`place_model.onnx`, from `data_prep/train_place_model.py`) |
+| `layers` (top, middle, ground: colour, brightness, saturation, detail), `scan` (16 steps left → right), `detail` | measured from the pixels; for melody, bass, rhythm |
+| `indoor` | only with our own place model (`place_model.onnx`, from `../01_autoencoder/data_prep/train_place_model.py`) |
 | `name` | the `name` you send, or a hash of the photo |
 
 Not in the card yet (need CLIP / segmentation, too big for the free server): `indoor`, `paving`,
@@ -57,6 +59,6 @@ curl -N https://team8-chroma-model.onrender.com/gradio_api/call/embed/<event_id>
 
 ## Deploy on Render
 
-`render.yaml` at the repository root points Render to this folder (`rootDir`).
+[`render.yaml`](render.yaml) in this folder points Render here (`rootDir: 02_model_server`). The ONNX model is downloaded from Hugging Face at build.
 render.com → **New → Blueprint** → this repository → **Apply**. Region Frankfurt, free plan.
 The free server sleeps after 15 minutes: the first request after a pause takes about a minute.
