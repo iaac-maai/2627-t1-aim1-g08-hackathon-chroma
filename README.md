@@ -209,8 +209,6 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
-<!-- DRAFT: the team reads it once together, changes anything, then deletes this note. -->
-
 The AI was our tool. The ideas, decisions and direction were ours; it wrote code to our instructions, one step
 at a time, and we tested each step before it went live. We worked on every part together.
 
