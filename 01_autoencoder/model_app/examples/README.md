@@ -1,11 +1,12 @@
 # Example inputs
 
-Six small test photos of Barcelona (512 px JPEG, metadata removed) to try the model server. Send one to `/predict`
-(see [`../README.md`](../README.md)) and compare with the table: the answers below are what the live server
+Six small test photos from the Barcelona area (330 px wide JPEG, metadata removed) to try the model server. Send one to `/predict`
+(see [`02_model_server/README.md`](../../../02_model_server/README.md)) and compare with the table: the answers below are what the live server
 (https://team8-chroma-model.onrender.com) returned on 27 Nov 2026.
 
 ```bash
-B64=$(base64 -w0 examples/metro_l10.jpg)
+# from this folder
+B64=$(base64 -w0 metro_l10.jpg)
 curl -X POST https://team8-chroma-model.onrender.com/gradio_api/call/predict \
      -H "Content-Type: application/json" -d "{\"data\": [\"$B64\", \"metro_l10\"]}"
 curl -N https://team8-chroma-model.onrender.com/gradio_api/call/predict/<event_id>
@@ -37,4 +38,4 @@ of the music.
 | `street_avenue.jpg` | [Calle 2 - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Calle_2_-_panoramio.jpg) | Jorge Franganillo | CC BY 3.0 |
 | `street_old_town.jpg` | [L'Hospitalet de Llobregat Carrer del Xipreret (48280168406).jpg](https://commons.wikimedia.org/wiki/File:L%27Hospitalet_de_Llobregat_Carrer_del_Xipreret_(48280168406).jpg) | Jorge Franganillo | CC BY 2.0 |
 
-Resized to 512 px and re-saved as JPEG; otherwise unchanged.
+Resized to 330 px wide and re-saved as JPEG; otherwise unchanged. `park_night.jpg` (Cornellà) and `street_old_town.jpg` (L'Hospitalet) are just outside Barcelona city.
