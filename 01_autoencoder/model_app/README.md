@@ -25,6 +25,11 @@ pip install -r requirements.txt
 python app.py            # then open http://localhost:7860
 ```
 
+## Example inputs
+
+[`examples/`](examples/): six small Barcelona test photos (CC0 / CC BY, credits inside) with the scene card
+the live server returned for each.
+
 ## Call the API
 
 ```python
