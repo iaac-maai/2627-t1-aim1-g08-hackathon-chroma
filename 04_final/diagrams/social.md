@@ -7,7 +7,7 @@ phones hear one camera's music on the same beat). The boxes are the D1 tables in
 ## The graph: who is linked to whom
 
 ```mermaid
-flowchart LR
+flowchart TB
   T{{"Team password<br/>(Cloudflare secret)"}} -->|"needed to sign up and log in"| U
 
   U["users<br/>one account each<br/>(username, name, email, password hash)"]
