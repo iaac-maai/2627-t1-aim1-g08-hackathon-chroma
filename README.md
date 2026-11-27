@@ -64,6 +64,60 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 
 ---
 
+## The model
+
+Our own neural network is a **convolutional autoencoder**. It never saw a place label: it learned to squeeze a
+photo into **64 numbers** and rebuild it. Photos that look alike get similar numbers, so for a new photo we find the
+nearest scenes in a library of 731 labelled scenes, and they vote for the place, the time of day and the season.
+
+```mermaid
+flowchart LR
+  A[Photo] --> B[64 x 64 RGB]
+  B --> C[Conv encoder<br/>4 layers, stride 2]
+  C --> D[64 numbers<br/>latent vector]
+  D --> E[Cosine similarity with<br/>731 library scenes]
+  E --> F[10 nearest scenes vote:<br/>place, time, season]
+  A --> G[Colour statistics<br/>palette, gradient, warmth, brightness]
+  F --> H[Scene card]
+  G --> H
+  H --> I[Music engine, Tone.js]
+  classDef net fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  class C,D,E,F net
+```
+
+Purple = decided by the neural network. The colours, warmth and brightness are measured straight from the pixels.
+
+**Three setups, same split (80/10/10, seed 8), same 12 epochs:**
+
+![Three setups compared](01_autoencoder/figures/setups.png)
+
+| Setup | Parameters | Test MSE | Place precision@5 |
+|---|---|---|---|
+| A · dense-64 | 12.7 M | 0.0193 | 0.319 |
+| **B · conv-64 (used)** | **1.9 M** | 0.0127 | **0.352** |
+| C · conv-256 | 3.5 M | **0.0078** | 0.349 |
+| chance | | | 0.218 |
+
+- **Convolutions win:** 7× fewer parameters than the dense model and a third less error.
+- **A bigger code rebuilds better but does not search better:** conv-256 halves the error again, but finds the
+  right place no more often. We use conv-64: the best search, a 7 MB ONNX file that fits Render's free plan.
+- Its 5 nearest scenes share the place **1.6× more often than chance**, without ever seeing a place label.
+
+![Training curves](01_autoencoder/figures/02_loss_curves.png)
+
+**Where it fails.** 0.35 still means most neighbours are another place. The network groups photos by **light,
+colour and layout**: a bright beach finds bright snowy mountains, and indoor and night scenes mix. That suits the
+music, which follows light and colour, but makes the place guess the weakest part of the card. The time and season
+labels of the library come from CLIP and lean towards "summer"; spring and autumn are rare (18 and 16 photos).
+
+![Latent map: light and setting](01_autoencoder/figures/05_latent_map.png)
+
+Details, reconstructions and the similarity search: [`01_autoencoder/README.md`](01_autoencoder/README.md) ·
+Monday slides: [`01_autoencoder/slides/monday_autoencoder_slides.pdf`](01_autoencoder/slides/monday_autoencoder_slides.pdf) ·
+model on [Hugging Face](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae).
+
+---
+
 ## What's in this repository
 
 | Folder | What it is |
@@ -134,14 +188,23 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
+The AI was our tool. The ideas, decisions and direction were ours; it wrote code to our instructions, one step
+at a time, and we tested each step before it went live.
+
 | | |
 |---|---|
 | **Tools** | Claude Code (agent) |
-| **Why** | _to fill in_ |
-| **Where** | Monday: ... Tuesday: ... Wednesday: ... Thursday: ... |
-| **How** | _to fill in_ |
+| **Why** | To build a full product in one week (data pipeline, neural network, model server, app, music engine) and spend our time on decisions and testing instead of typing boilerplate. |
+| **Where (Akshat)** | **Monday:** the data pipeline (Places365 and Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook with three setups compared, the ONNX export and the Hugging Face model card. **Tuesday:** the model server (Gradio + ONNX Runtime, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, a load test (p99 latency). **Wed/Thu:** the first Cloudflare app (chroma-team8) and bringing Bo's live walk inside it. |
+| **Where (Bhavini)** | _to add_ |
+| **Where (Bo)** | _to add_ |
+| **How (Akshat)** | I directed it step by step and checked every result. I told it, for example, to "compare a dense and a conv autoencoder with the same split and seed", to "run a load test on our app for p99 latency and connection waits", and that "the real application is a live video feed with a changing music track", not photo upload. **Changed:** I made `/embed` required, moved the product from single photos to the live walk, and stored photos in D1 instead of R2. **Rejected:** an R2 bucket (it needs a payment card), a class hand-in it built for the wrong project, and photos or secrets in git. |
+| **How (Bhavini)** | _to add_ |
+| **How (Bo)** | _to add_ |
 
-**Lessons learned:** _to fill in at the end of the week_
+**Lessons learned (Akshat):** the AI writes code fast, but every number and every diagram has to be checked
+against the real code; the course review found exactly that kind of drift. One clear step at a time, tested
+before it goes live, works far better than a big request.
 
 ## Licence
 
