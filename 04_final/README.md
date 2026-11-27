@@ -28,7 +28,7 @@ The app runs on Bhavini's Cloudflare account with its own D1 database (`chroma-j
 
 ## Diagrams
 
-In [`diagrams/`](diagrams/). Every arrow is checked against the code.
+In [`diagrams/`](diagrams/), as Mermaid (`.md`, with the arrow-to-code tables) and as pictures: [`system.png`](diagrams/system.png), [`user_flow.png`](diagrams/user_flow.png), [`sequence.png`](diagrams/sequence.png). Every arrow is checked against the code.
 
 | Diagram | File |
 |---|---|

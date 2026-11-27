@@ -1,7 +1,7 @@
 # 03 · Diagrams (Wednesday design, also on Miro)
 
 Drawn before building. Miro: https://miro.com/app/board/uXjVENa00Hk=/ (section "Hand-in · Chroma (team 8)").
-Pictures: [`user_story.png`](user_story.png), [`system.png`](system.png), [`sequence_photo.png`](sequence_photo.png). The comparison with the built app is in [`../README.md`](../README.md#compare-diagrams-vs-the-app-we-built).
+Pictures: [`user_story.png`](user_story.png), [`system.png`](system.png), [`sequence.png`](sequence.png). The comparison with the built app is in [`../README.md`](../README.md#compare-diagrams-vs-the-app-we-built).
 
 ## 1. User stories
 
