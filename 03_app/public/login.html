@@ -18,18 +18,28 @@
     <p class="muted">Point your phone at a street, or take a photo. Chroma reads its light and colours and turns them into music. Jam with your friends: one camera, the same music on every phone.</p>
   </section>
 
-  <form class="panel" method="post" action="/api/login">
-    <label class="field-label" for="team"><b>Team password</b> <span class="muted"><small>the shared password of the course</small></span></label>
-    <input class="text" type="password" id="team" name="team" required autocomplete="off">
+  <!-- step 1, once per device: the team password (remembered on this device for 30 days) -->
+  <form class="panel" id="team-form" method="post" action="/api/team">
+    <input type="hidden" name="next" value="/login">
+    <label class="field-label" for="team"><b>Team password</b> <span class="muted"><small>the shared password of the course, once on this device</small></span></label>
+    <div class="field-row">
+      <input type="password" id="team" name="team" required autocomplete="off">
+      <button class="cta" type="submit"><span aria-hidden="true">✦</span> Continue</button>
+    </div>
+    <p id="team-msg" class="status wait" role="status"></p>
+    <p class="muted"><small>New here? <a href="/register"><b>Create an account</b></a>.</small></p>
+  </form>
+  <!-- step 2: your account, one password box -->
+  <form class="panel" id="account-form" method="post" action="/api/login" hidden>
     <label class="field-label" for="login"><b>Username or email</b></label>
     <input class="text" type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="@username">
-    <label class="field-label" for="pw"><b>Password</b></label>
+    <label class="field-label" for="pw"><b>Your password</b></label>
     <div class="field-row">
       <input type="password" id="pw" name="password" required autocomplete="current-password">
       <button class="cta" type="submit"><span aria-hidden="true">✦</span> Log in</button>
     </div>
     <p id="msg" class="status wait" role="status"></p>
-    <p class="muted"><small>New here? <a href="/register"><b>Create an account</b></a>. You need the team password for both.</small></p>
+    <p class="muted"><small>New here? <a href="/register"><b>Create an account</b></a>.</small></p>
 
     <details>
       <summary class="muted"><small>How do you listen? (optional)</small></summary>
@@ -51,9 +61,13 @@
   livingGradient({ canvas: document.getElementById("field"), grain: document.getElementById("grain") }).intro();
   const q = new URLSearchParams(location.search), msg = document.getElementById("msg");
   if (q.has("wrong")) msg.textContent = "That username or password is not right. Try again.";
-  if (q.has("team")) msg.textContent = "That team password is not right. Ask your team for it.";
+  if (q.has("team")) document.getElementById("team-msg").textContent = "That team password is not right. Ask your team for it.";
   if (q.has("bye")) { msg.textContent = "You are logged out."; msg.className = "status"; }
-  document.getElementById(q.has("wrong") ? "pw" : "team").focus();
+  // this device already gave the team password? then only the account form (one password box)
+  fetch("/api/team").then((r) => r.json()).then(({ ok }) => {
+    document.getElementById("team-form").hidden = ok; document.getElementById("account-form").hidden = !ok;
+    document.getElementById(!ok ? "team" : q.has("wrong") ? "pw" : "login").focus();
+  }).catch(() => document.getElementById("team").focus());
 </script>
 </body>
 </html>

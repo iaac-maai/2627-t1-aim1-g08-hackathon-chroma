@@ -8,7 +8,7 @@ phones hear one camera's music on the same beat). The boxes are the D1 tables in
 
 ```mermaid
 flowchart TB
-  T{{"Team password<br/>(Cloudflare secret)"}} -->|"needed to sign up and log in"| U
+  T{{"Team password<br/>(Cloudflare secret)"}} -->|"needed on every device before sign-up or log-in<br/>(remembered 30 days)"| U
 
   U["users<br/>one account each<br/>(username, name, email, password hash)"]
 

@@ -41,6 +41,14 @@ const A2 = client();
 check("sign-up without the team password is refused", (await client().form("/api/register", { name: "N", email: `n_${tag}@example.test`, username: `n_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("team"));
 check("log-in with a wrong team password is refused", (await client().form("/api/login", { team: "not-the-team-password", login: users.A, password: `pw-${tag}-A-long` })).location?.includes("team"));
 check("the old team-admin log-in (no username) is gone", !(await client().form("/api/login", { team: TEAM, login: "", password: TEAM })).location?.endsWith("/"));
+// the team password once per device: /api/team remembers it, then the login needs only the account's own password
+const dev = client();
+check("a new device has not given the team password", (await dev.call("GET", "/api/team")).data?.ok === false);
+check("wrong team password at /api/team is refused", (await dev.form("/api/team", { team: "not-the-team-password", next: "/login" })).location?.includes("team=1"));
+check("log-in with only your own password, on a new device, is refused", (await dev.form("/api/login", { login: users.A, password: `pw-${tag}-A-long` })).location?.includes("team=1"));
+check("right team password at /api/team: the device is remembered", (await dev.form("/api/team", { team: TEAM, next: "/login" })).location?.endsWith("/login") && (await dev.call("GET", "/api/team")).data?.ok === true);
+check("then one password box is enough: log in with your own password", (await dev.form("/api/login", { login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
+check("the team password alone never logs into an account", !(await client().form("/api/login", { team: TEAM, login: users.A, password: TEAM })).location?.endsWith("/"));
 check("log in by username", (await A2.form("/api/login", { team: TEAM, login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
 check("log in by email", (await client().form("/api/login", { team: TEAM, login: `${users.A}@example.test`, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
 check("wrong password", (await client().form("/api/login", { team: TEAM, login: users.A, password: "nope-nope" })).location?.includes("wrong"));

@@ -209,3 +209,9 @@ footer a { text-underline-offset: 3px; }
 body.mini .walklive { visibility: hidden; pointer-events: none; }
 #w-min { color: var(--ink); }
 #w-min svg { display: block; }
+
+/* login and sign-up steps: nothing inside the card may make it wider than the card (phones) */
+#team-form, #account-form { grid-template-columns: minmax(0, 1fr); }
+#team-form .field-row > input, #account-form .field-row > input { flex: 1; min-width: 0; }
+#team-form .field-row > .cta, #account-form .field-row > .cta { flex: none; }
+#team-msg:empty { display: none; }

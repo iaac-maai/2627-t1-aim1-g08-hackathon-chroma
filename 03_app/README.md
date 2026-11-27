@@ -20,10 +20,16 @@ the frame on to Render.
 
 ## How a user logs in
 
-Two things, both checked on the server: the **shared team password** (the Cloudflare secret `APP_PASSWORD`, sent
-with the course hand-in, never in this repository) and **your own account** (username or email + your password,
-stored only as a PBKDF2 hash). Both are needed to sign up and to log in, so the app stays closed to anyone without
-the team password. Without the login cookie every `/api/...` route answers **401**.
+Two locks, both checked on the server, one password box at a time:
+
+1. **The shared team password** (the Cloudflare secret `APP_PASSWORD`, sent with the course hand-in, never in this
+   repository), once on each device: `POST /api/team` checks it and gives the device a signed `team` cookie for 30 days
+   (an HMAC of its expiry and the current team password, never the password itself; a new team password makes every
+   device ask again).
+2. **Your own account**: username or email + your password (stored only as a PBKDF2 hash).
+
+Sign-up and log-in are refused without step 1, so the app stays closed to anyone without the team password, and the
+team password alone never opens anyone's account. Without the login cookie every `/api/...` route answers **401**.
 
 ## Cloudflare services and why
 

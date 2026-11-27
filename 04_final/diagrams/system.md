@@ -32,7 +32,7 @@ flowchart LR
   LIVE -->|"camera frame + session cookie"| MW
   JAM -->|"check-in, driver's view events"| MW
   MW --> API
-  SECRET -.->|"signs sessions; checks the team password at sign-up and log-in"| API
+  SECRET -.->|"signs sessions; team password once per device (30-day signed cookie)"| API
   API -->|"POST + GET /gradio_api/call/predict<br/>retry while waking"| GR
   API -->|"GET / (wake on page load)"| GR
   GR --> AE

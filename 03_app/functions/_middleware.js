@@ -5,7 +5,7 @@ import { readSession, json, now, where } from "./_lib/auth.js";
 import { canSeeDashboard } from "./_lib/admins.js";
 
 // Pages serves login.html at /login (it drops the .html)
-const PUBLIC_PATHS = ["/login", "/login.html", "/register", "/register.html", "/api/login", "/api/register", "/api/logout", "/style.css", "/chroma-gradient.js"];
+const PUBLIC_PATHS = ["/login", "/login.html", "/register", "/register.html", "/api/login", "/api/register", "/api/logout", "/api/team", "/style.css", "/chroma-gradient.js"];
 
 export async function onRequest(context) {
   const { request, env, next, data } = context;

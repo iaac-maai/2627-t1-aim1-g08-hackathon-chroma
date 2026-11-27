@@ -3,7 +3,7 @@
 //   Passwords are kept only as a PBKDF2 hash with a random salt.
 // - The session cookie is "<user id>.<expiry>.<signature>"; the signature is an HMAC with SESSION_SECRET
 //   (or APP_PASSWORD), so nobody can make a valid cookie without the server's secret. HttpOnly, 7 days.
-// - The shared team password still logs in as "team": the admin, who sees everything.
+// - The shared team password is needed once per device (remembered 30 days); it never logs anyone into an account.
 export const COOKIE = "session";
 const DAYS = 7;
 const enc = new TextEncoder();
@@ -50,10 +50,31 @@ export function readCookie(request, name) {
   const m = (request.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
   return m ? m[1] : null;
 }
-// constant-time compare
-// The shared team password (Cloudflare secret APP_PASSWORD) is required to sign up and to log in, on top of each
-// person's own account. Without the secret nobody gets in (fail closed).
+// The shared team password (Cloudflare secret APP_PASSWORD) is required on every device, on top of each person's own
+// account. A device that typed it once gets a signed "team" cookie for 30 days, so after that the login page needs only
+// one password box (your own). The cookie never holds the team password: it is an HMAC of its expiry and the current
+// team password, so changing the team password makes every device ask again. Without the secret nobody gets in (fail closed).
+export const TEAM_COOKIE = "team";
+const TEAM_DAYS = 30;
 export const teamOk = (env, given) => !!env.APP_PASSWORD && same(String(given || ""), env.APP_PASSWORD);
+const teamSig = (env, exp) => hmac(secret(env), `chroma-team-v1:${exp}:${env.APP_PASSWORD}`);
+export async function teamCookie(env, request) {
+  const exp = Date.now() + TEAM_DAYS * 864e5;
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${TEAM_COOKIE}=${exp}.${await teamSig(env, exp)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TEAM_DAYS * 86400}${secure}`;
+}
+// true when this device already gave the right team password (and the team password has not changed since)
+export async function teamRemembered(env, request) {
+  const raw = readCookie(request, TEAM_COOKIE);
+  if (!raw || !env.APP_PASSWORD || !secret(env)) return false;
+  const [exp, sig] = raw.split(".");
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  return same(sig, await teamSig(env, exp));
+}
+// the team password typed now, or a device that typed it before
+export const teamPassed = async (env, request, given) => teamOk(env, given) || (await teamRemembered(env, request));
+
+// constant-time compare
 
 export function same(a, b) {
   if (!a || !b || a.length !== b.length) return false;

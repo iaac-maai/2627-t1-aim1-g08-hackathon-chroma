@@ -72,8 +72,9 @@ GET  /                         → 302, Location: https://chroma-jam.pages.dev/l
 Code: [`../03_app/functions/_middleware.js`](../03_app/functions/_middleware.js) and `_lib/auth.js`. The session cookie is
 signed with the Cloudflare secret `SESSION_SECRET`; passwords are stored only as a PBKDF2 hash. The **team password**
 (`APP_PASSWORD`) is a Cloudflare secret, sent with the course hand-in, never in the repository. It is required for everyone,
-on top of their own account, to sign up and to log in (`login.js`, `register.js`, `_lib/auth.js` `teamOk`; fails closed
-when the secret is missing). The old team-admin log-in (team password, no account) is removed.
+on top of their own account, to sign up and to log in: once per device (`functions/api/team.js` gives the device a signed
+30-day cookie, `_lib/auth.js` `teamPassed`), then one password box for your own account. It fails closed when the secret
+is missing, and the team password alone never opens an account. The old team-admin log-in (team password, no account) is removed.
 
 **The team password, live** (Friday 27 November 2026, 10:16 UTC, against https://chroma-jam.pages.dev; no real password used):
 
@@ -92,8 +93,18 @@ curl -X POST https://chroma-jam.pages.dev/api/register -d "name=Proof" -d "email
 8 GET / without a session                       302 → /login
 ```
 
+Again after "once per device" (27 November, about 10:40 UTC):
+
+```text
+GET  /api/team on a new device                       {"ok":false}
+POST /api/team with a wrong team password            302 → /login?team=1
+log-in with only your own password, new device       302 → /login?team=1
+sign-up, new device                                  302 → /register?team=1
+GET  /api/team with a forged team cookie             {"ok":false}
+```
+
 No account was created by these requests. The same checks run locally in `03_app/scripts/social-smoke.mjs`
-("sign-up without the team password is refused", "log-in with a wrong team password is refused",
+("sign-up without the team password is refused", "log-in with a wrong team password is refused", "a new device has not given the team password", "then one password box is enough", "the team password alone never logs into an account",
 "the old team-admin log-in (no username) is gone").
 
 ## 3. Connected to Render
@@ -180,9 +191,9 @@ BASE=http://localhost:8791 node scripts/social-smoke.mjs
 ```
 
 ```text
-PASS  sign up @ana_av9cp  · → /
-PASS  sign up @bo_av9cp  · → /
-PASS  sign up @cy_av9cp  · → /
+PASS  sign up @ana_z8upb  · → /
+PASS  sign up @bo_z8upb  · → /
+PASS  sign up @cy_z8upb  · → /
 PASS  same username again is refused
 PASS  bad username is refused
 PASS  sign-up without a name is refused
@@ -190,6 +201,12 @@ PASS  GET /api/me
 PASS  sign-up without the team password is refused
 PASS  log-in with a wrong team password is refused
 PASS  the old team-admin log-in (no username) is gone
+PASS  a new device has not given the team password
+PASS  wrong team password at /api/team is refused
+PASS  log-in with only your own password, on a new device, is refused
+PASS  right team password at /api/team: the device is remembered
+PASS  then one password box is enough: log in with your own password
+PASS  the team password alone never logs into an account
 PASS  log in by username
 PASS  log in by email
 PASS  wrong password
@@ -200,7 +217,7 @@ PASS  B sees the request
 PASS  A cannot accept their own request
 PASS  B accepts
 PASS  C asks A, A asks C back = friends
-PASS  A has 2 friends  · bo_av9cp, cy_av9cp
+PASS  A has 2 friends  · bo_z8upb, cy_z8upb
 PASS  A writes to B
 PASS  B sees 1 unread
 PASS  B reads the chat

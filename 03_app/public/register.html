@@ -16,16 +16,25 @@
     <h1>Create your account</h1>
     <p class="muted">Your username is how friends find you. Add each other, chat, and jam: one camera, the same music on every phone.</p>
   </section>
-  <form class="panel" method="post" action="/api/register">
-    <label class="field-label" for="team"><b>Team password</b> <span class="muted"><small>the shared password of the course</small></span></label>
-    <input class="text" type="password" id="team" name="team" required autocomplete="off">
+  <!-- step 1, once per device: the team password (remembered on this device for 30 days) -->
+  <form class="panel" id="team-form" method="post" action="/api/team">
+    <input type="hidden" name="next" value="/register">
+    <label class="field-label" for="team"><b>Team password</b> <span class="muted"><small>the shared password of the course, once on this device</small></span></label>
+    <div class="field-row">
+      <input type="password" id="team" name="team" required autocomplete="off">
+      <button class="cta" type="submit"><span aria-hidden="true">✦</span> Continue</button>
+    </div>
+    <p id="team-msg" class="status wait" role="status"></p>
+  </form>
+  <!-- step 2: your account -->
+  <form class="panel" id="account-form" method="post" action="/api/register" hidden>
     <label class="field-label" for="username"><b>Username</b> <span class="muted"><small>3 to 20 letters, numbers, _ or dots</small></span></label>
     <input class="text" type="text" id="username" name="username" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_.]{3,20}" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="@yourname">
     <label class="field-label" for="name"><b>Name</b> <span class="muted"><small>shown to friends</small></span></label>
     <input class="text" type="text" id="name" name="name" required maxlength="60" autocomplete="name">
     <label class="field-label" for="email"><b>Email</b></label>
     <input class="text" type="email" id="email" name="email" required autocomplete="email">
-    <label class="field-label" for="pw"><b>Password</b> <span class="muted"><small>at least 8 characters</small></span></label>
+    <label class="field-label" for="pw"><b>Your password</b> <span class="muted"><small>at least 8 characters</small></span></label>
     <input class="text" type="password" id="pw" name="password" required minlength="8" autocomplete="new-password">
     <p id="msg" class="status wait" role="status"></p>
     <button class="cta" type="submit"><span aria-hidden="true">✦</span> Create account</button>
@@ -40,6 +49,11 @@
   if (q.get("u")) document.getElementById("username").value = q.get("u");
   if (q.get("e")) document.getElementById("email").value = q.get("e");
   if (q.get("n")) document.getElementById("name").value = q.get("n");
+  if (q.has("team")) document.getElementById("team-msg").textContent = "That team password is not right. Ask your team for it.";
+  fetch("/api/team").then((r) => r.json()).then(({ ok }) => {
+    document.getElementById("team-form").hidden = ok; document.getElementById("account-form").hidden = !ok;
+    document.getElementById(ok ? "username" : "team").focus();
+  }).catch(() => {});
 </script>
 </body>
 </html>
