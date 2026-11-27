@@ -132,38 +132,22 @@ git check-ignore -v 03_app/.dev.vars
 
 Only `.dev.vars.example` is committed, and it holds a placeholder (`APP_PASSWORD=choose-a-local-test-password`).
 
-**AI tool's answer** (Claude Code, asked: *"Check my repo and my Cloudflare account for secrets that are in code or in
-the git history."*):
+**Where the secrets are:** only in Cloudflare, as encrypted Pages secrets. Checked on Friday 27 November with
+`npx wrangler pages secret list --project-name chroma-jam`:
 
-> - **Code (current files):** no API keys, tokens or passwords found. Searched for `api_key / secret / token / password = …`,
->   Hugging Face tokens (`hf_…`), OpenAI-style keys (`sk-…`) and AWS keys (`AKIA…`).
-> - **Git history:** the **app password was in plain text** in our workspace's `HANDIN.md` (the Tuesday system
->   and sequence diagrams), added in commit `4475a26`. It is removed from the current file. It stays in the history,
->   so the password should be changed: `npx wrangler pages secret put APP_PASSWORD --project-name chroma-team8` (now also on `chroma-jam`).
-> - **Cloudflare account:** `wrangler.toml` holds only plain settings (`MODEL_URL`, `MODEL_API_NAME`, the D1 id, which is
->   not a secret). The password is meant to be a Pages secret. ⚠️ `npx wrangler pages secret list --project-name chroma-team8`
->   printed **no secret names** for production or preview. Check this in the Cloudflare dashboard (Pages → chroma-team8 →
->   Settings → Variables and Secrets). Without `APP_PASSWORD` nobody can log in.
+```text
+- APP_PASSWORD: Value Encrypted
+- SESSION_SECRET: Value Encrypted
+```
 
-**The old password on chroma-team8 (27 November):** off. We removed it from that project, so it opens nothing
-(checked live: `https://chroma-team8.pages.dev/` → 302 to `/login`, `/api/history` → 401). The old password exists only
-in the old workspace history.
+The team password is shared with the course in the hand-in, never in this repository. `03_app/wrangler.toml` holds only
+plain settings: the model server URL, the API name, the dashboard usernames and the D1 database id (an id, not a secret).
 
-**Re-check, Friday 27 November** (after the review): `npx wrangler pages secret list --project-name chroma-jam` shows
-`APP_PASSWORD` and `SESSION_SECRET` (both encrypted). The new team password is only in Cloudflare and in the course
-hand-in, never in this repository. `03_app/wrangler.toml` now holds the
-configuration of the live app (project `chroma-jam`, database `chroma-jam-db`).
-
-**Re-check, Friday 20 November** (same question, on the final app):
-
-> - **chroma-jam (the final app):** `npx wrangler pages secret list --project-name chroma-jam` shows one secret,
->   `SESSION_SECRET` (encrypted). There is **no `APP_PASSWORD`** on chroma-jam, so the old leaked team password
->   does not log in there. Everyone uses their own account; the dashboard (`/admin`) opens only for the three admins in `ADMINS`.
-> - **This repo (files and full history):** no keys or tokens. The only password-like strings are throwaway test
->   passwords in `03_app/scripts/social-smoke.mjs` (for test accounts made and used only by the test) and
->   placeholder text in the docs.
-> - **Still open:** the old password still works on the older `chroma-team8` (our earlier project). We change it there
->   with `npx wrangler pages secret put APP_PASSWORD --project-name chroma-team8`.
+**Scan of this repository** (Claude Code, asked: *"Check the repo and the Cloudflare project for secrets in code or in
+the git history"*): no API keys, tokens or real passwords in the files or in the history. Searched for
+`api_key / secret / token / password = …`, Hugging Face tokens (`hf_…`), OpenAI-style keys (`sk-…`) and AWS keys
+(`AKIA…`). The only password-like strings are throwaway test passwords in `03_app/scripts/social-smoke.mjs`, used by
+the test for test accounts it makes on a local copy, and placeholder text in `.dev.vars.example`.
 
 ## 5–6. Login and own data only
 

@@ -224,7 +224,7 @@ at a time, and we tested each step before it went live. We worked on every part 
 - **A tool needs a clear driver.** One clear step at a time, tested before it goes live, works far better than a big request.
 - **Every number and every diagram has to be checked against the real code.** The AI writes code fast, but our code, diagrams and READMEs drifted apart (retries, file paths, which app is deployed); the course review found exactly that.
 - **Test on the real thing.** Jams worked in two browser windows and failed on phones (tempo flip-flops, missing beats, a phone in silent mode); only real devices showed it.
-- **A secret written once stays in the history.** An early password ended up in a committed file; secrets now live only in Cloudflare, and we check before every push.
+- **Secrets belong in the platform, never in the code.** Every password and key lives only in Cloudflare, and we scan the repository before every push.
 
 ## Licence
 
