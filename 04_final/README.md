@@ -21,7 +21,7 @@ same walk on the same beat, and anyone in the jam can take over the camera. That
 | Model server (Render, free plan: sleeps after 15 min, ~1 min to wake) | https://team8-chroma-model.onrender.com |
 | Model (Hugging Face) | https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae |
 
-The app runs on Bhavini's Cloudflare account with its own D1 database (`chroma-jam-db`), deployed with
+The app runs on the team's Cloudflare account with its own D1 database (`chroma-jam-db`), deployed with
 `03_app/scripts/deploy-chroma-jam.sh`. The older chroma-team8.pages.dev still runs the version before accounts and jams.
 
 **The final app's code is in [`../03_app/`](../03_app/)** (the same code that runs at chroma-jam.pages.dev).
@@ -74,7 +74,7 @@ No R2: it needs a payment card, so photos are small BLOBs in D1 (max 1 MB per up
 | page retry on 503 | `index.html` `send()` (9 tries, 10 s) |
 | INSERT / SELECT in D1 | `predict.js`, `history.js`, `images/[id].js`; table in `schema.sql` |
 | music from the card | `index.html` `play()` (Tone.js) |
-| walk: frames → our server → model | `public/index.html` (camera on the home page) and `public/engine` (Bo's engine); `functions/gradio_api/call/predict.js` and `predict/[id].js` |
+| walk: frames → our server → model | `public/index.html` (camera on the home page) and `public/engine` (our music engine); `functions/gradio_api/call/predict.js` and `predict/[id].js` |
 | walk views in D1 | `predict/[id].js` INSERT into `live_views`; `functions/api/live.js`; `schema.sql` |
 | walk: steps, speed, turns | `03_app/music/src/walk.js` `startWalk`, `walkTempo`; `chroma.js` `followWalk` |
 
@@ -83,14 +83,14 @@ No R2: it needs a payment card, so photos are small BLOBs in D1 (max 1 MB per up
 - **No R2:** Miro has an R2 bucket for photos. R2 needs a payment card, so the small photo is stored as a BLOB in the same D1 row.
 - **Two retry loops:** Miro shows one retry; the code retries on the server first (`_lib/model.js`), then the page retries on 503.
 - **Extra arrow:** `/api/wake` on page load was not on Miro; added here.
-- **Live walk moved inside the app:** at first Bo's player called Render straight from the browser (no login, nothing saved). Now it is built into the app at `/live/chroma`: same login, frames go through our server code (with the wake-up retry) and every view is saved in D1 (`live_views`, card only, no photo).
+- **Live walk moved inside the app:** at first our music player called Render straight from the browser (no login, nothing saved). Now it is built into the app at `/live/chroma`: same login, frames go through our server code (with the wake-up retry) and every view is saved in D1 (`live_views`, card only, no photo).
 - **Accounts, friends, chat and jams (added Thursday):** Miro had one shared password. It is still required (to sign up and to log in), and on top each person has an account,
   "My places" and "My walks" show only your own, and the server conducts jams (shared clock, each view sent 2.5 s ahead).
 - **Same as Miro:** login checked on the server, Render only called from server code in the Cloudflare app, music made in the browser.
 
 ## Three statements
 
-_Team draft (Akshat, Bo, Bhavini), also on the "Three statements" slide. Edit before the hand-in if you disagree._
+_Team draft, also on the "Three statements" slide. Edit before the hand-in if you disagree._
 
 ### What is clear
 
@@ -111,7 +111,7 @@ tracks and shared playlists (done on Friday) into a feed of places your friends 
 
 - **Place recognition is weak.** The server finds the place by letting the 10 most similar library scenes vote
   (autoencoder codes). The autoencoder groups photos by light and colour, not by kind of place (place precision@5 0.35, chance 0.22).
-  On 27 real Barcelona photos the place was right for 9 (Bo's test, `03_app/music/talk/TALK_OUTLINE.md`).
+  On 27 real Barcelona photos the place was right for 9 (our test, `03_app/music/talk/TALK_OUTLINE.md`).
 - **Two places are missing:** the library has no `club` or `square` photos, so the server never answers them.
 - **Not in the card yet:** `indoor`, paving, details, city layers. They need CLIP or segmentation, which is too big for Render's free plan.
 - **Labels are guesses:** time and season in the library come from CLIP. Season leans to "summer", and golden hour and night are rare.
@@ -120,4 +120,4 @@ tracks and shared playlists (done on Friday) into a feed of places your friends 
   A jam ends if the driver's phone is silent for a minute.
 - **Walk sensors need a phone:** steps and compass need motion permission (iPhone asks after a tap). On a laptop the photo and chance pick the style.
 - **The old team password is in the git history** (Tuesday's `HANDIN.md`). It opens nothing: chroma-jam has a new team
-  password (a Cloudflare secret), and Akshat removed it from the older chroma-team8 (see `PROOFS.md` §4).
+  password (a Cloudflare secret), and we removed it from the older chroma-team8 (see `PROOFS.md` §4).

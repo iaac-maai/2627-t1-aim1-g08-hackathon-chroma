@@ -1,4 +1,4 @@
-// POST /gradio_api/call/predict: the live walk player (public/live, Bo's code) sends a camera frame here,
+// POST /gradio_api/call/predict: the live walk player (public/live, the music engine's code) sends a camera frame here,
 // in exactly the Gradio format it would send to Render. We check the login (_middleware.js), then pass it on
 // to our model server with the wake-up retry (_lib/model.js). Answer: {event_id}, like Gradio.
 import { startJob } from "../../_lib/model.js";

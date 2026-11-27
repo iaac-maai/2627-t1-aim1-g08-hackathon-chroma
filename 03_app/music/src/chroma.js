@@ -6,14 +6,14 @@ import { makeRecorder } from "./wav.js";
 import { photoToCard, MODEL_URL } from "./model-client.js";
 import { validateSceneCard } from "./scene-card.js";
 import { startWalk, askSensorPermission, walkTempo, energyNow, walkNow } from "./walk.js";
-import { offlineCard, offlinePlaces, walkLog } from "./offline.js"; // from Akshat's Chroma Live
+import { offlineCard, offlinePlaces, walkLog } from "./offline.js"; // from our first live-walk prototype (Chroma Live)
 
 window.Tone = Tone;
 
 // =============================================================================
 // 1. TURN THE SCENE CARDS INTO SCORES (each one a ~10-second piece)
 // =============================================================================
-// Main use: take or upload a photo → Akshat's model server recognises it → its
+// Main use: take or upload a photo → our model server recognises it → its
 // scene card plays (section 5). The hand-made example scenes stay as a demo:
 // chroma.html?scene=eixample_club_night plays one; without ?scene, play runs them all.
 const params = new URLSearchParams(location.search);
@@ -779,7 +779,7 @@ function liveStep(time) {
     if (live.bpm) sc.bpm = live.bpm;
     enterScene(sc, time, bigChange ? { sweepBars: 1 } : { quiet: true });
     if (bigChange) ride.triggerAttackRelease(420, "1n", after(ride, time + 0.006), 0.7); // land the new genre with a crash
-    // tell the page (and Bhavini's app) the moment the music changes, e.g. to animate the screen
+    // tell the page (and our app) the moment the music changes, e.g. to animate the screen
     const detail = { genre: sc.style.genre, place: sc.place.label, key: sc.key, bpm: sc.bpm, transition: bigChange };
     setTimeout(() => window.dispatchEvent(new CustomEvent("chroma:view", { detail })), Math.max(0, (time - Tone.now()) * 1000));
   } else if (live.step >= loopEnd) { // same view: go round again (a big change waits for its transition)
@@ -1112,7 +1112,7 @@ async function play() {
 }
 
 // The piece is done: make the WAV, offer it as a download, and hand it to the app.
-// Bhavini's app can listen:  window.addEventListener("chroma:wav", (e) => upload(e.detail.blob, e.detail.name))
+// Our app can listen:  window.addEventListener("chroma:wav", (e) => upload(e.detail.blob, e.detail.name))
 let savedUrl = null;
 function finishRecording() {
   if (!recorder.recording) return;
@@ -1153,7 +1153,7 @@ shownScene = 0;
 // =============================================================================
 // 5. PHOTO → MODEL SERVER → SCENE CARD → MUSIC
 // =============================================================================
-// The photo goes to Akshat's model server, which recognises the place, time and
+// The photo goes to our model server, which recognises the place, time and
 // season and measures the colours. Its scene card becomes the piece, and it plays.
 const pct = (x) => `${Math.round(x * 100)}%`;
 const say = (html) => { $("#recog").innerHTML = html; };

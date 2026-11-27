@@ -1,7 +1,7 @@
 # 01 · Image side: from a photo to a scene card
 
 **Group 08 · Chroma · AI Methods hackathon, IAAC MaAI, 16–20 November 2026**
-**Owner of this part:** Akshat · **Model:** [huggingface.co/iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae) · **Slides:** [`slides/monday_autoencoder_slides.pdf`](slides/monday_autoencoder_slides.pdf) (3 slides: data, the three setups, what it learned and where it fails)
+**Model:** [huggingface.co/iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae) · **Slides:** [`slides/monday_autoencoder_slides.pdf`](slides/monday_autoencoder_slides.pdf) (3 slides: data, the three setups, what it learned and where it fails)
 
 This folder is everything that happens to a photo **before** the music: it is cleaned, labelled,
 measured and compressed by an autoencoder, so that the app can send the music a

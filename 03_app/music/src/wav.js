@@ -1,4 +1,4 @@
-// Records what the music plays and turns it into a WAV file (for Bhavini's app to save in R2).
+// Records what the music plays and turns it into a WAV file (for our app to save in R2).
 //
 //   const rec = makeRecorder(Tone.getContext(), outputNode, Tone.getDestination());
 //   rec.start();  … the piece plays …  const blob = rec.stop();   // a WAV Blob

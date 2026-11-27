@@ -3,7 +3,7 @@
 **Public URL:** https://team8-chroma-model.onrender.com · **API notebook:** [`call_api.ipynb`](call_api.ipynb) (calls the server and prints the scene card).
 
 One photo of a place in, one **scene card** out (the contract in [`../03_app/music/scene-card/README.md`](../03_app/music/scene-card/README.md), version 2).
-Gradio page for people, `/predict` API for programs (Bhavini's app). ONNX Runtime + numpy only:
+Gradio page for people, `/predict` API for programs (our app). ONNX Runtime + numpy only:
 about 180 MB of memory, so it fits Render's free plan.
 
 | Scene card field | How it is made |

@@ -8,7 +8,7 @@
 //   beat     : each event carries the driver's beat grid (step n plays at server time t). At the start a phone lines
 //              its beat up on a bar line; after that it only corrects gently, never stopping the music: a wrong count
 //              jumps to the driver's step, and a beat more than 12 ms early or late plays a hair slower or faster for one bar.
-// The music itself is made on each phone by Bo's engine (engine.chromaLive), so nothing is streamed.
+// The music itself is made on each phone by our music engine (engine.chromaLive), so nothing is streamed.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class JamClient {

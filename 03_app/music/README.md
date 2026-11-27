@@ -1,14 +1,13 @@
-# Bo's files: the music side
+# The music side
 
 The whole engine, step by step: [ENGINE.md](ENGINE.md).
 
 This folder turns a **scene card** (the place type and colours of a photo) into a short piece of music, played live in the browser with [Tone.js](https://tonejs.github.io/).
-Only Bo edits this folder.
 
 ## Run it
 
 ```bash
-cd Bo
+cd 03_app/music
 npm install
 npm run dev
 ```
@@ -16,11 +15,11 @@ npm run dev
 Then open:
 
 - **http://localhost:5173/chroma.html**: Chroma Barcelona. **Take or upload a photo**: it goes to
-  Akshat's model server (`team8-chroma-model.onrender.com`), which recognises the place, time and season
+  Our model server (`team8-chroma-model.onrender.com`), which recognises the place, time and season
   and measures the colours. That scene card becomes a ~10 s piece and plays straight away.
   The hand-made example scenes are still there under "Example scenes".
   - The free server sleeps: the first photo after a pause takes about a minute.
-  - Another model server: `chroma.html?model=http://localhost:7860`, or `VITE_MODEL_URL` in `Bo/.env.local`.
+  - Another model server: `chroma.html?model=http://localhost:7860`, or `VITE_MODEL_URL` in `.env.local`.
   - The live camera works on `localhost` and `https` pages; elsewhere the button opens the phone's camera or file picker.
 - **http://localhost:5173/**: a 40-bar house track with a live step grid (the first Tone.js test).
 
@@ -49,7 +48,7 @@ Press **🚶 Walk mode**: the camera stays on and the music plays live while you
 Phones only allow the camera and motion sensors on `https`:
 
 ```bash
-cd Bo
+cd 03_app/music
 npm run phone
 ```
 
@@ -57,13 +56,13 @@ Open the **Network** address it prints (`https://192.168…:5173/chroma.html`) o
 and accept the certificate warning once (it's your own laptop). iPhone asks for motion access when you press Walk mode.
 
 
-### Merged in from Akshat's Chroma Live (`offline.js`, `walk.js`)
+### Merged in from our first live-walk prototype (Chroma Live) (`offline.js`, `walk.js`)
 
 - **Speed in bands:** still / walk / run / vehicle, from steps, GPS (worked out from two fixes when the phone gives no speed)
   or, with no sensors (laptop), how much the camera picture moves. Shown as km/h + band + source.
 - **Offline:** if the model server can't be reached, the view's colours are read on the phone and the place stays the
   same, so the music never stops. **🧠 Offline places** loads CLIP in the browser (~90 MB once) to recognise the place
-  without the server (Akshat's prompts for the 7 places).
+  without the server (our prompts for the 7 places).
 - **⬇ Walk log:** one row every 2 s and one per view (speed, band, place, source, genre, key, bpm, colours, location), as CSV.
 
 ## What's in here
@@ -120,7 +119,7 @@ Full details in [`scene-card/README.md`](scene-card/README.md).
 
 Every single piece (a photo, or one example) is recorded while it plays. At the end a **⬇ save sound** button
 appears (`chroma_<name>.wav`, 16-bit stereo, about 10 s plus the last chord ringing out), and the page fires an event
-that Bhavini's app can use to store it, for example in R2:
+that our app can use to store it, for example in R2:
 
 ```js
 window.addEventListener("chroma:wav", (e) => {
@@ -133,7 +132,7 @@ Pressing stop halfway throws the recording away. Walk mode is not recorded.
 
 ### How the photo feels → the music (music psychology)
 
-Based on Akshat's research note (`Akshat - Image processing/MUSIC_RESEARCH.md`). Nothing plays before Akshat's model
+Based on our research note (`MUSIC_RESEARCH.md` in our workspace). Nothing plays before our model
 has read the photo (place, colours, time, details); only when the model server can't be reached are the colours read on
 the phone. The scene card is turned into two numbers, **pleasantness** and **energy** (Russell 1980), in `src/emotion.js`:
 

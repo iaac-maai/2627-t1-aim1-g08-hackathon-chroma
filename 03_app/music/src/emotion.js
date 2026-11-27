@@ -1,11 +1,11 @@
 // Photo + place → how the music should feel, on the two axes from music psychology
-// (Akshat's research note, `Akshat - Image processing/MUSIC_RESEARCH.md`):
+// (our research note, `MUSIC_RESEARCH.md` in our workspace):
 //
 //   pleasantness (valence) 0 … 1   unpleasant → pleasant
 //   energy       (arousal) 0 … 1   calm → excited
 //
 // Russell 1980 (circumplex): every feeling is a point in this 2D space, and music, colour and places can all be
-// placed in it. That shared space is what links Akshat's scene card to the music.
+// placed in it. That shared space is what links the scene card to the music.
 //
 // Then (in chroma-map.js):
 //   energy       → which sub-genre of the place (calm … extreme) and the tempo   (Gabrielsson & Lindström 2010)

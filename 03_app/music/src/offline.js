@@ -1,4 +1,4 @@
-// Walk-mode helpers merged from Akshat's Chroma Live (01_autoencoder/prototype/site/live.html):
+// Walk-mode helpers merged from our first live-walk prototype (Chroma Live) (01_autoencoder/prototype/site/live.html):
 //   readFrame(frame)   colours of a camera frame → { mood, stops }   (same rules as data_prep/extract_palette.py)
 //   timeOfDay()        day / golden hour / night from the phone clock (Barcelona sun table)
 //   offlinePlaces      CLIP in the browser (transformers.js, ~90 MB once): the place without the model server
@@ -111,7 +111,7 @@ export function timeOfDay(d = new Date()) {
 }
 
 // ---------- the place without the server: CLIP in the browser ----------
-// Prompts per place; they fix the gaps Akshat saw on our own photos
+// Prompts per place; they fix the gaps we saw on our own photos
 // (city views from hills → green, bars and restaurants → square, train windows → transit).
 const PROMPTS = {
   green: ["a park with trees and grass", "a view over a city from a hill with trees", "a forest path on a hill"],

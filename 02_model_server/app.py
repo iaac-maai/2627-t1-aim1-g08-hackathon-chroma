@@ -3,8 +3,8 @@
 The page is for people (upload a photo, see its colours, its gradient, the most similar
 library scenes and the scene card). The API is for programs: `/predict` takes a base64
 photo and returns the scene card JSON; `/embed` returns the 64-number latent
-and the most similar library scenes that Bo's music and Bhavini's app read
-(contract: Bo/scene-card/README.md, version 2).
+and the most similar library scenes that our music and our app read
+(contract: 03_app/music/scene-card/README.md, version 2).
 
 How the card is made:
     mood, stops, gradient   measured from the pixels, the same formulas as data_prep/
@@ -43,7 +43,7 @@ if (HERE / "place_model.onnx").exists():
     PLACE_MODEL = ort.InferenceSession(str(HERE / "place_model.onnx"))
     PLACE_CFG = json.loads((HERE / "place_model.json").read_text())
 
-# The team's place names (Bo/scene-card/README.md). The library was labelled with the old names.
+# The team's place names (03_app/music/scene-card/README.md). The library was labelled with the old names.
 TEAM_PLACE = {"beach": "waterfront", "mountains": "green", "metro": "transit", "airport": "transit"}
 K_NEIGHBOURS = 10
 

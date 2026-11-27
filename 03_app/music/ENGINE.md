@@ -1,6 +1,6 @@
 # The Chroma music engine
 
-How a photo, or a walk through Barcelona, becomes music. This document covers Bo's part of Chroma, the music side,
+How a photo, or a walk through Barcelona, becomes music. This document covers the music side of Chroma,
 from the scene card to the speaker. For how to run it, see [README.md](README.md). For a short version to use
 during the talk, see [talk/MUSIC_PARAMETERS.md](talk/MUSIC_PARAMETERS.md).
 
@@ -12,7 +12,7 @@ during the talk, see [talk/MUSIC_PARAMETERS.md](talk/MUSIC_PARAMETERS.md).
  camera / photo
       │
       ▼
- Akshat's model server ───────────► SCENE CARD (JSON)          no server? offline.js reads the
+ Our model server ───────────► SCENE CARD (JSON)          no server? offline.js reads the
  (team8-chroma-model.onrender.com)  place, time, season,        colours on the phone (+ CLIP for
                                     colours, details, scans     the place) → same card format
       │
@@ -41,7 +41,7 @@ Only `chroma.js` makes sound.
 
 | File | Lines | Job |
 |---|---|---|
-| `src/model-client.js` | 52 | Shrinks a photo to a small JPEG and sends it to Akshat's Gradio server (`/gradio_api/call/predict`); returns the scene card |
+| `src/model-client.js` | 52 | Shrinks a photo to a small JPEG and sends it to our Gradio server (`/gradio_api/call/predict`); returns the scene card |
 | `src/scene-card.js` | 89 | Checks that a card has the right fields (place labels, time, season, paving…) |
 | `src/offline.js` | 186 | No server: reads a frame's colours on the phone, the time of day from the clock, the place with CLIP in the browser (~90 MB once); the walk log CSV |
 | `src/emotion.js` | 60 | Photo + place → pleasantness and energy (music psychology) and the mode for that pleasantness |
@@ -53,14 +53,14 @@ Only `chroma.js` makes sound.
 | `src/chroma.js` | 1483 | The player: instruments, drum samples, piano, effects, levelling, the photo flow, walk mode, the screen |
 | `src/wav.js` | 75 | An AudioWorklet tap that records the output and writes a 16-bit stereo WAV |
 | `src/scenes.js` | 155 | 13 hand-made Barcelona example cards (a day's walk: park → street → station → market → beach → club) |
-| `scene-card/` | | The card format shared with Akshat: `README.md`, `scene-card.schema.json`, `example.json` |
+| `scene-card/` | | The card format shared by the whole app: `README.md`, `scene-card.schema.json`, `example.json` |
 | `rulebook/` | | Python analyser: statistics from reference songs per genre (no audio is stored) |
 
 ---
 
 ## 3. The input: the scene card
 
-Akshat's model sends one JSON card per photo. Only `mood` and `stops` are required. Every other field is optional,
+Our model sends one JSON card per photo. Only `mood` and `stops` are required. Every other field is optional,
 and a missing field falls back to a default.
 
 | Field | What it is | Used for |
@@ -298,7 +298,7 @@ instruments ──► master (−4 dB) ──► leveller (auto gain) ──► 
 
 Every single piece (a photo or an example) is recorded while it plays. At the end the player shows a **⬇ save sound**
 button (a 16-bit stereo WAV) and fires a `chroma:wav` event with `{ blob, name, seconds, card, genre }`, which
-Bhavini's app can use to store the file. Pressing stop throws the recording away. Walk mode is not recorded.
+Our app can use to store the file. Pressing stop throws the recording away. Walk mode is not recorded.
 
 ---
 
@@ -353,11 +353,11 @@ downloadable as a CSV.
 
 ## 10. How the other apps use the engine
 
-- **Bo's player page:** `chroma.html`, with `npm run dev`. On a phone, `npm run phone` serves it over https on the Wi-Fi.
-- **Bhavini's app:** `npm run build:music` in her folder builds Bo's player. It runs through `scripts/music-bridge.js`,
+- **our music player page:** `chroma.html`, with `npm run dev`. On a phone, `npm run phone` serves it over https on the Wi-Fi.
+- **The app:** `npm run build:music` builds our music player into the app. It runs through `scripts/music-bridge.js`,
   which gives the app `chromaLive.start/view/follow/now/stop`, `chromaPlayCard` and `chromaDescribe`.
-- **Akshat's app:** Bo's player is built into `public/live` with
-  `VITE_MODEL_URL="" npx vite build --base ./ --outDir "../Akshat - Image processing/03_app/public/live"`.
+- **The live player:** our music player is also built into `03_app/public/live` with
+  `VITE_MODEL_URL="" npx vite build --base ./ --outDir ../public/live`.
 - **Events to listen for:** `chroma:view` (the music switched) and `chroma:wav` (a piece was recorded).
 - **Page options:**
   - `?scene=<name>`: one example scene

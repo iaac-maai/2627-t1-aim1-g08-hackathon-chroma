@@ -14,7 +14,7 @@ The test browser has **no camera, motion sensor or GPS**, so walking on a real p
 - **Reload** → the reading is still there in the radio ("1 readings · 3 walks").
 - Model status shows "MODEL: ONLINE".
 
-## Bugs for Bhavini
+## Bugs to fix
 
 | # | Where | What happens | Suggested fix |
 |---|---|---|---|
@@ -30,9 +30,9 @@ The test browser has **no camera, motion sensor or GPS**, so walking on a real p
 - Console: `The time must be greater than or equal to the last scheduled time` from the music engine. During a genre
   change the snare roll, the crash and the score's own hits could land on the same instant on one drum. Fixed in
   `music/src/chroma.js` (each hit on a drum goes a hair after the previous one).
-- **Bhavini:** please rebuild the music once with `npm run build:music` and redeploy, so the app gets the fix.
+- **To do:** rebuild the music once with `npm run build:music` and redeploy, so the app gets the fix.
 
-## Still to test on a real phone (Bo, by hand)
+## Still to test on a real phone (by hand)
 
 - [ ] iPhone Safari: Start → allow camera, motion and location.
 - [ ] Walking: the tempo follows your steps, layers build up, and the music falls back when you stop.

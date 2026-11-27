@@ -5,7 +5,7 @@ with blank lines and wrangler's banner removed. The app password is not in this 
 
 ## 1. A database
 
-Run on Friday 20 November 2026, 09:36 UTC, against the final app's database `chroma-jam-db` (Bhavini's Cloudflare account):
+Run on Friday 20 November 2026, 09:36 UTC, against the final app's database `chroma-jam-db` (the team's Cloudflare account):
 
 ```bash
 cd 03_app
@@ -126,8 +126,8 @@ card keys: version, name, place, mood, stops, gradient, layers, scan, detail, ti
 `.dev.vars` is ignored:
 
 ```bash
-git check-ignore -v "Akshat - Image processing/03_app/.dev.vars"
-# Akshat - Image processing/03_app/.gitignore:3:.dev.vars    .dev.vars
+git check-ignore -v 03_app/.dev.vars
+# 03_app/.gitignore:3:.dev.vars    03_app/.dev.vars
 ```
 
 Only `.dev.vars.example` is committed, and it holds a placeholder (`APP_PASSWORD=choose-a-local-test-password`).
@@ -137,7 +137,7 @@ the git history."*):
 
 > - **Code (current files):** no API keys, tokens or passwords found. Searched for `api_key / secret / token / password = …`,
 >   Hugging Face tokens (`hf_…`), OpenAI-style keys (`sk-…`) and AWS keys (`AKIA…`).
-> - **Git history:** the **app password was in plain text** in `Akshat - Image processing/HANDIN.md` (the Tuesday system
+> - **Git history:** the **app password was in plain text** in our workspace's `HANDIN.md` (the Tuesday system
 >   and sequence diagrams), added in commit `4475a26`. It is removed from the current file. It stays in the history,
 >   so the password should be changed: `npx wrangler pages secret put APP_PASSWORD --project-name chroma-team8` (now also on `chroma-jam`).
 > - **Cloudflare account:** `wrangler.toml` holds only plain settings (`MODEL_URL`, `MODEL_API_NAME`, the D1 id, which is
@@ -145,7 +145,7 @@ the git history."*):
 >   printed **no secret names** for production or preview. Check this in the Cloudflare dashboard (Pages → chroma-team8 →
 >   Settings → Variables and Secrets). Without `APP_PASSWORD` nobody can log in.
 
-**The old password on chroma-team8 (27 November):** off. Akshat removed it from his project, so it opens nothing
+**The old password on chroma-team8 (27 November):** off. We removed it from that project, so it opens nothing
 (checked live: `https://chroma-team8.pages.dev/` → 302 to `/login`, `/api/history` → 401). The old password exists only
 in the old workspace history.
 
@@ -162,7 +162,7 @@ configuration of the live app (project `chroma-jam`, database `chroma-jam-db`).
 > - **This repo (files and full history):** no keys or tokens. The only password-like strings are throwaway test
 >   passwords in `03_app/scripts/social-smoke.mjs` (for test accounts made and used only by the test) and
 >   placeholder text in the docs.
-> - **Still open:** the old password still works on the older `chroma-team8` (Akshat's account). Akshat changes it there
+> - **Still open:** the old password still works on the older `chroma-team8` (our earlier project). We change it there
 >   with `npx wrangler pages secret put APP_PASSWORD --project-name chroma-team8`.
 
 ## 5–6. Login and own data only

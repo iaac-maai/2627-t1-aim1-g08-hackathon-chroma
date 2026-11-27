@@ -4,11 +4,11 @@ The **scene card** is the small JSON the image side makes from one photo. The ap
 and passes it to the music generator, which turns it into a unique ~10-second piece.
 
 ```
-photo ──▶ model server (Akshat) ──▶ scene card ──▶ app (Bhavini) ──▶ music (Chroma) ──▶ 10 s WAV
+photo ──▶ model server ──▶ scene card ──▶ app ──▶ music ──▶ 10 s WAV
                                                     stores it in D1    plays + saves to R2
 ```
 
-Version `1` agreed by Akshat, Bhavini and the music side on Monday 16 November 2026.
+Version `1` agreed by the team on Monday 16 November 2026.
 Version `2` (extra labels, all optional) agreed on Tuesday 17 November 2026.
 Change it only together, and bump `version`.
 
@@ -89,7 +89,7 @@ and mapped: beach → `waterfront`, metro and airport → `transit`, mountains �
 
 `type`: `mellow`, `unpretentious`, `sophisticated`, `intense` or `contemporary` (or just the string, `"listener": "mellow"`).
 The numbers are optional and override the type's defaults. The photo still sets the genre and key; the listener only
-shifts tempo, chords, drums and sound inside it. Details: `Bo/README.md`, "Listener personality".
+shifts tempo, chords, drums and sound inside it. Details: `03_app/music/README.md`, "Listener personality".
 
 ## Place labels → genres
 
@@ -117,9 +117,9 @@ send its best guess anyway; low confidence already makes the music blurrier.
 
 ## Still to agree
 
-- [x] Akshat: all 7 place labels, including `club` and `square` (done 17 November).
-- [ ] Akshat: scale `crowd`, `nature` and the city layers to 0–1 as above.
+- [x] all 7 place labels, including `club` and `square` (done 17 November).
+- [ ] scale `crowd`, `nature` and the city layers to 0–1 as above.
 
-- [ ] Akshat: the exact formulas for brightness, warmth, saturation and contrast (meaning and range above).
-- [x] Akshat: the model outputs all 7 labels.
-- [ ] Bhavini: which id becomes `name` (D1 row id is simplest).
+- [ ] the exact formulas for brightness, warmth, saturation and contrast (meaning and range above).
+- [x] the model outputs all 7 labels.
+- [ ] which id becomes `name` (D1 row id is simplest).

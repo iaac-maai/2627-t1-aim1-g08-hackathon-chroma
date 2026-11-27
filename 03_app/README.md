@@ -7,14 +7,14 @@
 **The product is the live walk** (`/live/chroma`): the phone camera stays on, and every 3.5 s while walking
 (10 s standing) a frame goes, through our own server code, to our model server on Render (`MODEL_URL`). The answer
 is a **scene card** (place, time of day, season, warmth, brightness, palette, 8-colour gradient). The music
-(Bo's player, Tone.js in the browser) keeps changing with it: a new place brings a new style, your steps set the
+(our music player, Tone.js in the browser) keeps changing with it: a new place brings a new style, your steps set the
 tempo, the layers build up while you walk, and a corner brings a new view. Every view is saved in D1
 (`live_views`), and the home page shows each walk as a colour strip ("My walks").
 
 **Step 01, one photo**: upload a photo and hear 10 seconds made from its card. The small photo and its card are
 stored together in one D1 row (`scenes`), so "My places" is still there after a reload.
 
-The live player is built from Bo's music engine in [`music/src/`](music/src/) (no changes to Bo's code); the app's copy is in `public/engine/`.
+The live player is built from our music engine in [`music/src/`](music/src/) (no changes to the music engine's code); the app's copy is in `public/engine/`.
 With an empty model URL it calls `/gradio_api/call/predict` on our own app, which checks the login and passes
 the frame on to Render.
 

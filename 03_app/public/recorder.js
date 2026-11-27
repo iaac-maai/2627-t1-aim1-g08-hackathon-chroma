@@ -1,6 +1,6 @@
 // Record a video of a walk or a jam, with its music: the live camera (or the sky on a laptop), the colours and the
 // style drawn into an Instagram-size frame (Story 9:16 = 1080 x 1920, Post 4:5 = 1080 x 1350), plus the music from
-// Bo's engine. Record, pause, resume, stop; then watch it, save it to the device, or share it (Instagram, Photos …).
+// Our music engine. Record, pause, resume, stop; then watch it, save it to the device, or share it (Instagram, Photos …).
 // Controls are icons only, like Instagram's. Nothing is uploaded: the video stays on the phone until you share it.
 
 const FORMATS = { story: { w: 1080, h: 1920 }, post: { w: 1080, h: 1350 } };

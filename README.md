@@ -128,7 +128,7 @@ labels of the library come from CLIP and lean towards "summer"; spring and autum
 | | Result | Note |
 |---|---|---|
 | Place, library test set (79 photos, six places) | **precision@5 = 0.352** (chance 0.218) | 1.6 × chance, without ever seeing a place label |
-| Place, 27 real Barcelona photos | **9 of 27 right** | Bo's test on our own photos |
+| Place, 27 real Barcelona photos | **9 of 27 right** | our test on our own photos |
 | Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. The app ignores a time or season under 50 % confidence |
 
 How each field of the scene card becomes sound: [`04_final/diagrams/model_to_music.md`](04_final/diagrams/model_to_music.md).
@@ -180,11 +180,8 @@ To rebuild the photo data, follow [`01_autoencoder/data_prep/README.md`](01_auto
 
 ## Team
 
-| Name | Role |
-|---|---|
-| Akshat | image side: data, place recognition, colours, model server |
-| Bhavini | app |
-| Bo | music generator: Tone.js player, live walk, listener personality |
+**Akshat · Bhavini · Bo.** We built Chroma together: the data and the model, the server, the app, the music and the
+design were shared work, and each of us was involved in every part.
 
 ## Links
 
@@ -212,29 +209,24 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
+<!-- DRAFT: the team reads it once together, changes anything, then deletes this note. -->
+
 The AI was our tool. The ideas, decisions and direction were ours; it wrote code to our instructions, one step
-at a time, and we tested each step before it went live.
+at a time, and we tested each step before it went live. We worked on every part together.
 
 | | |
 |---|---|
-| **Tools** | Claude Code (agent) |
-| **Why** | To build a full product in one week (data pipeline, neural network, model server, app, music engine) and spend our time on decisions and testing instead of typing boilerplate. |
-| **Where (Akshat)** | **Monday:** the data pipeline (Places365 and Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook with three setups compared, the ONNX export and the Hugging Face model card. **Tuesday:** the model server (Gradio + ONNX Runtime, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, a load test (p99 latency). **Wed/Thu:** the first Cloudflare app (chroma-team8) and bringing Bo's live walk inside it. |
-| **Where (Bhavini)** | **Wednesday–Friday:** the final Cloudflare app (chroma-jam): accounts, friends, chat, jams with the server as the conductor, saving and sharing tracks, the video recorder, the redesign (one look, phone and computer layouts), the proofs. **After the review:** the fixes the reviewers listed (team password, `02_model_server/`, `03_app/diagrams/`, diagram drift, two new diagrams, this README). |
-| **Where (Bo)** | _to add_ |
-| **How (Akshat)** | I directed it step by step and checked every result. I told it, for example, to "compare a dense and a conv autoencoder with the same split and seed", to "run a load test on our app for p99 latency and connection waits", and that "the real application is a live video feed with a changing music track", not photo upload. **Changed:** I made `/embed` required, moved the product from single photos to the live walk, and stored photos in D1 instead of R2. **Rejected:** an R2 bucket (it needs a payment card), a class hand-in it built for the wrong project, and photos or secrets in git. |
-| **How (Bhavini)** | I directed it step by step and tested each step (local server, scripted checks, two browser windows, our own phones) before it went live. I told it, for example, that "phones in a jam should not talk to each other; the server is the conductor", "the dashboard only for the three of us", "keep our design, only fix the alignment", and "the jam isn't syncing on our phones: find out why". **Changed:** who sees the dashboard, required names, the team password only for the three team accounts, the layout for phone and computer. **Rejected:** a redesign that changed our look, putting all our files on Hugging Face, and claims our tests disproved (that a jam ends when the driver leaves). |
-| **How (Bo)** | _to add_ |
+| **Tools** | Claude Code (an AI coding agent), as a tool for writing and checking code. Inside the product (not as helpers): CLIP ViT-B/32 for zero-shot labels, our own autoencoder, the Audio Spectrogram Transformer for genre statistics |
+| **Why** | To build a full product in one week (data pipeline, neural network, model server, app, music engine) and spend our time on decisions and testing instead of typing boilerplate |
+| **Where** | **Monday:** the data pipeline (Places365 and Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook with three setups compared, the ONNX export, the Hugging Face model card, the scene card format and the first music engine. **Tuesday:** the model server (Gradio + ONNX Runtime, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, a load test (p99 latency). **Wednesday–Thursday:** the Cloudflare app (password, D1, wake-up and retries), the live walk inside it, the music engine's styles and walk mode. **Thursday–Friday:** accounts, friends, chat, jams with the server as the conductor, saving and sharing tracks, the redesign, the proofs. **After the review:** the fixes the reviewers listed (`02_model_server/`, `03_app/diagrams/`, diagram drift, two new diagrams, this README) |
+| **How** | **We directed it step by step** and checked every result before the next. We told it, for example, to "compare a dense and a conv autoencoder with the same split and seed", to "run a load test on our app for p99 latency and connection waits", that "the real application is a live video feed with a changing music track, not photo upload", that "phones in a jam should not talk to each other; the server is the conductor", to "keep our design, only fix the alignment", and "the jam isn't syncing on our phones: find out why". Every step was tested (local server, scripted checks, two browser windows, our own phones) before it went live. **Changed:** we made `/embed` required, moved the product from single photos to the live walk, stored photos in D1 instead of R2, limited the dashboard to the three of us, made names required, and let the team password open only the three team accounts. **Rejected:** an R2 bucket (it needs a payment card), a class hand-in it built for the wrong project, a redesign that changed our look, putting all our files on Hugging Face, claims our tests disproved, and photos, secrets or AI co-author lines in git. The three statements are our own |
 
-**Lessons learned (Akshat):** the AI writes code fast, but every number and every diagram has to be checked
-against the real code; the course review found exactly that kind of drift. One clear step at a time, tested
-before it goes live, works far better than a big request.
+**Lessons learned:**
 
-**Lessons learned (Bhavini):** test on the real thing: jams worked in two browser windows and failed on phones (tempo
-flip-flops, missing beats, a phone in silent mode), and only real devices showed it. A secret written once stays in the
-git history, so secrets live only in Cloudflare and we check before every push.
-
-**Lessons learned (Bo):** _to add_
+- **A tool needs a clear driver.** One clear step at a time, tested before it goes live, works far better than a big request.
+- **Every number and every diagram has to be checked against the real code.** The AI writes code fast, but our code, diagrams and READMEs drifted apart (retries, file paths, which app is deployed); the course review found exactly that.
+- **Test on the real thing.** Jams worked in two browser windows and failed on phones (tempo flip-flops, missing beats, a phone in silent mode); only real devices showed it.
+- **A secret written once stays in the history.** An early password ended up in a committed file; secrets now live only in Cloudflare, and we check before every push.
 
 ## Licence
 

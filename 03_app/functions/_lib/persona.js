@@ -1,7 +1,7 @@
 // The listener personality (MUSIC model, Rentfrow et al. 2011): one of five music-taste types the visitor picks.
-// It lives in a readable cookie "persona" (not HttpOnly) because Bo's live player also reads it itself,
+// It lives in a readable cookie "persona" (not HttpOnly) because our live player also reads it itself,
 // e.g. when the phone reads the colours offline. The photo still sets genre and key; the type only shifts
-// tempo, chords, drums and sound (Bo/README.md, "Listener personality").
+// tempo, chords, drums and sound (03_app/music/README.md, "Listener personality").
 
 export const PERSONAS = ["mellow", "unpretentious", "sophisticated", "intense", "contemporary"];
 
@@ -22,7 +22,7 @@ export function personaCookie(value, request) {
     : `persona=; Path=/; SameSite=Lax; Max-Age=0${secure}`;
 }
 
-// The scene card field Bo's music reads; only the type, so Bo's defaults for each type apply
+// The scene card field our music reads; only the type, so the engine's defaults for each type apply
 export function addListener(card, persona) {
   if (card && persona) card.listener = { type: persona };
   return card;

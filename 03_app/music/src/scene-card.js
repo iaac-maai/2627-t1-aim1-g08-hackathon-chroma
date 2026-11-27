@@ -9,7 +9,7 @@
 // any label the image side cannot make and the music uses its default.
 
 export const PLACE_LABELS = ["green", "street", "transit", "club", "market", "waterfront", "square"];
-// Akshat's model labels that map onto ours (the music does this mapping too).
+// The model's labels that map onto ours (the music does this mapping too).
 export const PLACE_ALIASES = { beach: "waterfront", metro: "transit", airport: "transit", mountains: "green" };
 export const TIME_LABELS = ["day", "golden_hour", "night"];
 export const SEASON_LABELS = ["spring", "summer", "autumn", "winter"];

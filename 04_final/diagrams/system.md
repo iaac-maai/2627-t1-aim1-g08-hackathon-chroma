@@ -7,7 +7,7 @@ run once, at deploy or build time. Every arrow points to the code that makes it 
 flowchart LR
   subgraph PHONE["Phone or laptop browser"]
     PAGE["Page<br/>index.html · login · register · persona<br/>(photo, My places, My walks, friends, chat)"]
-    LIVE["Live walk on the home page<br/>Bo's engine (public/engine)<br/>camera · steps · compass"]
+    LIVE["Live walk on the home page<br/>our music engine (public/engine)<br/>camera · steps · compass"]
     JAM["jam.js<br/>checks in about once a second,<br/>plays each view at apply_at"]
     TONE["Tone.js<br/>music made in the browser"]
   end
@@ -54,7 +54,7 @@ flowchart LR
 | Arrow | Code |
 |---|---|
 | page → Functions (photo + cookie) | `03_app/public/index.html` (`fetch("/api/predict")`) |
-| live walk → Functions (frame) | `public/index.html` → `/gradio_api/call/predict` on our own app; Bo's engine in `public/engine` |
+| live walk → Functions (frame) | `public/index.html` → `/gradio_api/call/predict` on our own app; our music engine in `public/engine` |
 | login check, else 401 | `03_app/functions/_middleware.js`, `_lib/auth.js` (`readSession`) |
 | accounts, sessions | `functions/api/register.js`, `login.js` (PBKDF2 hash, `users`, `logins`); `SESSION_SECRET` signs the cookie; `APP_PASSWORD` = the team password, also accepted for the 3 team accounts (`login.js`, `_lib/admins.js`) |
 | friends, chat | `functions/api/friends/`, `users/search.js`, `messages.js`; `_lib/social.js` |
@@ -75,4 +75,4 @@ only used when the model server can't be reached, and it is not part of the norm
 **Changed since Tuesday (Miro):** there is no R2 (it needs a payment card), so small photos are stored as BLOBs in D1. The
 "Worker" is now Pages Functions in the same project as the page. The live walk now goes through our Functions
 instead of calling Render directly from the browser. On Thursday the shared password became accounts, with friends, chat
-and jams; the app moved to chroma-jam.pages.dev (Bhavini's Cloudflare account, database `chroma-jam-db`).
+and jams; the app moved to chroma-jam.pages.dev (the team's Cloudflare account, database `chroma-jam-db`).

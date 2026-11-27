@@ -43,7 +43,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor U as Walker (phone)
-  participant P as Home page + Bo's engine (public/engine)
+  participant P as Home page + our music engine (public/engine)
   participant S as Phone sensors (walk.js)
   participant F as Pages Functions
   participant R as Model server (Render)
@@ -99,9 +99,9 @@ sequenceDiagram
   F-->>PA: {seq, apply_at}
   F-->>PB: the same event on its next check-in
   par at apply_at, server time
-    PA->>PA: Bo's engine plays the new card
+    PA->>PA: our music engine plays the new card
   and
-    PB->>PB: Bo's engine plays the same card, same seed, same beat
+    PB->>PB: our music engine plays the same card, same seed, same beat
   end
   B->>PB: take over the camera
   PB->>F: POST /api/jams/{id}/takeover → driver = B (event for everyone)

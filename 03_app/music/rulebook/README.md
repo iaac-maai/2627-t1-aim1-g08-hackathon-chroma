@@ -1,7 +1,7 @@
 # Chroma music rule book
 
 The rule book tells the app **how to build a 10-second piece of music** for a picture.
-The image side (Akshat) says what kind of place it is; the place picks a genre; the
+The image side says what kind of place it is; the place picks a genre; the
 rule book says what that genre is made of; the generator makes a new piece inside
 those rules, different for every picture.
 

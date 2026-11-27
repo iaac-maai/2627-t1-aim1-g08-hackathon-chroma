@@ -32,7 +32,7 @@
 <script type="module">
   import { livingGradient } from "/chroma-gradient.js";
   livingGradient({ canvas: document.getElementById("field"), grain: document.getElementById("grain") }).ambient();
-  // the persona cookie is readable on purpose (Bo's player reads it too)
+  // the persona cookie is readable on purpose (our music player reads it too)
   const now = document.cookie.match(/(?:^|;\s*)persona=([a-z]+)/)?.[1] || "";
   const box = document.querySelector(`input[name=persona][value="${now}"]`) || document.querySelector('input[name=persona][value=""]');
   box.checked = true;

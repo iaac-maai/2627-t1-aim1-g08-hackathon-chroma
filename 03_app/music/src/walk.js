@@ -9,7 +9,7 @@
 // moving   true while you are walking
 // heading  compass direction; a turn of more than 60° calls onTurn (you turned a corner)
 //
-// kmh, band  fused speed and its band: still / walk / run / vehicle (from Akshat's Chroma Live):
+// kmh, band  fused speed and its band: still / walk / run / vehicle (from our first live-walk prototype (Chroma Live)):
 //             steps → GPS → camera movement, whichever is there; bands have a little hysteresis
 // On a laptop there are no sensors: with a video, the camera's movement stands in for speed.
 

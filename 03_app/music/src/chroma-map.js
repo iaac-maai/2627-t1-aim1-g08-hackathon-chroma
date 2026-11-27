@@ -38,7 +38,7 @@ export const BASE = 48;   // C3 (MIDI): key root = BASE + the main colour's pitc
 export const SECONDS = 10; // target length of one piece
 export const CONFIDENT = 0.5; // labels the model is less sure about than this are ignored
 
-// Akshat's place labels that map onto our seven.
+// The model's place labels that map onto our seven.
 export const PLACE_ALIASES = { beach: "waterfront", metro: "transit", airport: "transit", mountains: "green" };
 
 // Paving → drum sounds (only heard in genres with drums).
@@ -223,7 +223,7 @@ export function readLabels(scene) {
   const crowd = scene.details?.crowd ?? null;
   const nature = scene.details?.nature ?? null;
   const cityBusy = mean([city.noise, city.traffic]);
-  // how busy the photo looks (Akshat's detail: beach 0.30 … market 0.58) → 0–1
+  // how busy the photo looks (the model's detail: beach 0.30 … market 0.58) → 0–1
   const detailBusy = typeof scene.detail === "number" ? clamp((scene.detail - 0.3) / 0.3, 0, 1) : null;
   const parts = [[crowd, 0.6], [cityBusy, 0.4], [detailBusy, 0.4]].filter(([x]) => x !== null);
   const busy = parts.length ? parts.reduce((a, [x, w]) => a + x * w, 0) / parts.reduce((a, [, w]) => a + w, 0) : null;
@@ -259,7 +259,7 @@ export function buildScore(scene, seconds = SECONDS, { live = false, version = 0
   // Seeded by the photo, so the same photo gives the same piece; `version` gives another one.
   const dnaRand = seeded(dnaSeed ?? `${scene.name}#${version}`);
   const L = readLabels(scene);
-  // How the photo and the place feel (emotion.js): pleasantness and energy, from Akshat's scene card.
+  // How the photo and the place feel (emotion.js): pleasantness and energy, from the scene card.
   // Energy picks the style inside the place (a calm photo → a calm style); in walk mode your speed can push it up.
   const f = feel(mood, place, L);
   // A photo alone goes up to 0.8: the most extreme style of each place (hardcore, bebop, presto) needs real speed.

@@ -18,7 +18,7 @@ Record it **on the iPhone**: iPhone screen recording also records the app's soun
 
 ## Friday 08:00
 
-- [ ] **Wake the model:** open the app once (or Akshat opens the Render URL). It takes about a minute after sleeping.
+- [ ] **Wake the model:** open the app once (or open the Render URL). It takes about a minute after sleeping.
       Open it again at 09:40 so it's awake for the talk.
 - [ ] Phone charged; laptop charged and on the room's Wi-Fi; phone on a hotspot as backup.
 - [ ] Logged in on the demo phone and the laptop (**before** the talk, not on stage).

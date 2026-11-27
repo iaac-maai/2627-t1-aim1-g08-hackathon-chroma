@@ -425,7 +425,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && (W
 // tap the dimmed area around the card to close it
 document.addEventListener("pointerdown", (e) => { if (!$("sheet").hidden && !$("sheet").contains(e.target) && !e.target.closest(".info-open")) $("sheet").hidden = true; });
 
-// ── 2. the music engine (Bo's), loaded early in a hidden frame so a tap can start the sound at once
+// ── 2. the music engine (ours), loaded early in a hidden frame so a tap can start the sound at once
 let engineWin = null;
 const engineReady = new Promise((ok, no) => {
   const f = $("engine"); f.src = "/engine/chroma.html";
@@ -525,7 +525,7 @@ async function send(blob, name, tries = 0) {   // while Render wakes up: say so,
   if (!r.ok) throw new Error(out.error || `Server said ${r.status}`);
   return out;
 }
-// the same music as the walk (Bo's engine); the small synth below only if the engine is not there
+// the same music as the walk (our music engine); the small synth below only if the engine is not there
 async function playCard(card) {
   if (persona() && !card.listener) card.listener = { type: persona() };
   try { const w = engineWin ?? await Promise.race([engineReady, new Promise((_, no) => setTimeout(() => no(), 4000))]); await w.chromaPlayCard(card, { silent: false }); return; }
@@ -592,7 +592,7 @@ async function loadList() {
   });
 }
 
-// ── 5. walk mode: the live camera on screen, Bo's engine playing, your pace setting the tempo.
+// ── 5. walk mode: the live camera on screen, our music engine playing, your pace setting the tempo.
 //    Every few seconds one view goes to the model through our login and is saved in D1 (live_views).
 const W = { on: false, sensors: null, cam: false, facing: "environment", views: 0, saved: 0, timer: 0, follow: 0, inFlight: false, stillSince: null, place: "street", conf: 0.5, time: null, info: null };
 function setFacing(f) { W.facing = f; $("cam-back").setAttribute("aria-pressed", String(f === "environment")); $("cam-front").setAttribute("aria-pressed", String(f === "user")); }
