@@ -77,49 +77,65 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 
 ## The model
 
-A small **convolutional autoencoder** learns to squeeze a photo into **64 numbers** and rebuild it. We never tell it
-what a place is: it learns how places *look*. For a new photo the model server compares its 64 numbers with a library
-of labelled scenes and lets the 10 nearest vote on the place, time of day and season. The ONNX model (7 MB) gives the same numbers as PyTorch (max difference 7 × 10⁻⁷). Notebook, data and every result:
-[`01_autoencoder/README.md`](01_autoencoder/README.md). The model is on Hugging Face:
-[iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae).
+Our own neural network is a **convolutional autoencoder**. It never saw a place label: it learned to squeeze a
+photo into **64 numbers** and rebuild it. Photos that look alike get similar numbers, so for a new photo we find the
+nearest scenes in a library of 731 labelled scenes, and they vote for the place, the time of day and the season.
 
 ```mermaid
 flowchart LR
-  P["📷 photo<br/>64 × 64 RGB"] --> E["encoder<br/>4 conv layers, stride 2"] --> Z["64 numbers<br/>(the code)"]
-  Z --> D["decoder<br/>(training only)"] --> R["rebuilt photo<br/>loss: MSE"]
-  Z --> N["10 nearest scenes in the library<br/>(cosine similarity)"] --> V["vote → place, time, season<br/>+ confidence"]
-  V --> C["scene card → music"]
+  A[Photo] --> B[64 x 64 RGB]
+  B --> C[Conv encoder<br/>4 layers, stride 2]
+  C --> D[64 numbers<br/>latent vector]
+  D --> E[Cosine similarity with<br/>731 library scenes]
+  E --> F[10 nearest scenes vote:<br/>place, time, season]
+  A --> G[Colour statistics<br/>palette, gradient, warmth, brightness]
+  F --> H[Scene card]
+  G --> H
+  H --> I[Music engine, Tone.js]
+  classDef net fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  class C,D,E,F net
 ```
 
-**Three setups compared** (same split, same seed): convolutions beat a dense network with 7 × fewer parameters, and a
-bigger code rebuilds better but does not find places better. We use **B · conv-64**.
+Purple = decided by the neural network. The colours, warmth and brightness are measured straight from the pixels.
 
-![Three setups: test MSE and place precision@5](01_autoencoder/figures/06_setups.svg)
+**Three setups, same split (80/10/10, seed 8), same 12 epochs:**
 
-**Training** (split 80/10/10, seed 8, 64 × 64 RGB, 12 epochs, Adam 1e-3, batch 128): train and validation loss fall together and stay close; validation flattens after about 6 epochs (with small bumps), so the models do not overfit in 12 epochs.
+![Three setups compared](01_autoencoder/figures/setups.png)
 
-![Loss curves](01_autoencoder/figures/02_loss_curves.png)
+| Setup | Parameters | Test MSE | Place precision@5 |
+|---|---|---|---|
+| A · dense-64 | 12.7 M | 0.0193 | 0.319 |
+| **B · conv-64 (used)** | **1.9 M** | 0.0127 | **0.352** |
+| C · conv-256 | 3.5 M | **0.0078** | 0.349 |
+| chance | | | 0.218 |
 
-**What the 64 numbers keep:** light and setting. Bright outdoor scenes sit together, indoor and night scenes together.
+- **Convolutions win:** 7× fewer parameters than the dense model and a third less error.
+- **A bigger code rebuilds better but does not search better:** conv-256 halves the error again, but finds the
+  right place no more often. We use conv-64: the best search, a 7 MB ONNX file that fits Render's free plan.
+- Its 5 nearest scenes share the place **1.6× more often than chance**, without ever seeing a place label.
 
-| Reconstructions | Latent map |
-|---|---|
-| ![Reconstructions](01_autoencoder/figures/03_reconstructions.png) | ![Latent map](01_autoencoder/figures/05_latent_map.png) |
+![Training curves](01_autoencoder/figures/02_loss_curves.png)
+
+**Where it fails.** 0.35 still means most neighbours are another place. The network groups photos by **light,
+colour and layout**: a bright beach finds bright snowy mountains, and indoor and night scenes mix. That suits the
+music, which follows light and colour, but makes the place guess the weakest part of the card. The time and season
+labels of the library come from CLIP and lean towards "summer"; spring and autumn are rare (18 and 16 photos).
+
+![Latent map: light and setting](01_autoencoder/figures/05_latent_map.png)
 
 **How well it recognises place, time and season**
 
 | | Result | Note |
 |---|---|---|
-| Place, library test set (79 photos, six places) | **precision@5 = 0.352** (chance 0.218) | of the 5 nearest scenes, 35 % are the same place: 1.6 × chance, without ever seeing a label |
+| Place, library test set (79 photos, six places) | **precision@5 = 0.352** (chance 0.218) | 1.6 × chance, without ever seeing a place label |
 | Place, 27 real Barcelona photos | **9 of 27 right** | Bo's test on our own photos |
-| Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. Season labels lean to "summer"; spring and autumn are rare (18 and 16 photos). The app ignores a time or season under 50 % confidence |
+| Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. The app ignores a time or season under 50 % confidence |
 
-**Where it fails:** it groups photos by light and colour more than by kind of place: a bright beach finds bright
-snowy mountains, a dark metro finds a night market. The library has no club or square photos, so it never answers
-them. That is fine for the music, which runs on light and colour; for the genre it means a wrong place is common.
-How each field becomes sound: [`04_final/diagrams/model_to_music.md`](04_final/diagrams/model_to_music.md).
+How each field of the scene card becomes sound: [`04_final/diagrams/model_to_music.md`](04_final/diagrams/model_to_music.md).
 
-![Similarity search: a query photo and its nearest scenes](01_autoencoder/figures/04_similarity.png)
+Details, reconstructions and the similarity search: [`01_autoencoder/README.md`](01_autoencoder/README.md) ·
+Monday slides: [`01_autoencoder/slides/monday_autoencoder_slides.pdf`](01_autoencoder/slides/monday_autoencoder_slides.pdf) ·
+model on [Hugging Face](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae).
 
 ---
 
@@ -196,21 +212,29 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
-<!-- DRAFT: Bhavini and Akshat's parts are in; Bo's part is still to come. Each of us checks our own lines, then delete this note. -->
+The AI was our tool. The ideas, decisions and direction were ours; it wrote code to our instructions, one step
+at a time, and we tested each step before it went live.
 
 | | |
 |---|---|
-| **Tools** | Claude Code (an AI coding agent), used by each of us in our own sessions, as a tool for writing and checking code. Inside the product (not as helpers): CLIP ViT-B/32 for zero-shot labels, our own autoencoder, the Audio Spectrogram Transformer for genre statistics |
-| **Why** | To build what we had designed, quickly: three people, five days, a full chain (data → model → server → app → music). The idea of Chroma, the use case, the features, the design and every decision came from us; the tool turned our instructions into code and explained unfamiliar tools (Gradio, Render, Cloudflare Pages Functions, D1, Tone.js) |
-| **Where** | **Akshat** · *Monday:* the data pipeline (Places365 + Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook (three setups compared), ONNX export, the Hugging Face model card. *Tuesday:* the model server (Gradio + ONNX, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, the load test (p99 latency). *Wednesday–Thursday:* the first Cloudflare app (chroma-team8) and putting Bo's live walk inside it.<br>**Bhavini** · *Wednesday–Friday:* the final Cloudflare app: accounts, friends, chat, jams, saving and sharing tracks, the video recorder, the redesign and the proofs. *After the review:* the fixes the reviewers listed.<br>**Bo** · *to come* |
-| **How** | **We directed it step by step** and checked each result before the next. Examples of what we asked: *Akshat:* "compare a dense and a conv autoencoder with the same split and seed", "run a load test on our app for p99 latency and connection waits", "the real application is a live video feed with a changing music track, not photo upload". *Bhavini:* "phones in a jam should not talk to each other; the server is the conductor", "the dashboard only for the three of us", "keep our design, only fix the alignment", "the jam isn't syncing on our phones: find out why". Each step was tested (local server, 90 scripted checks, two browser windows, our own phones) before it went live.<br>**Changed:** *Akshat:* made `/embed` required when the tool treated it as optional; moved the product from single photos to the live walk; had photos stored in D1 instead of R2. *Bhavini:* who sees the dashboard, required names, the team password only for the three team accounts, the layout for phone and computer.<br>**Rejected:** *Akshat:* an R2 bucket (it needs a payment card); a class hand-in it built for the wrong project (redone for Chroma); photos or secrets in git, and AI co-author lines on commits. *Bhavini:* a redesign that changed our look; putting all our files on Hugging Face; claims our tests disproved. The three statements are our own |
+| **Tools** | Claude Code (agent) |
+| **Why** | To build a full product in one week (data pipeline, neural network, model server, app, music engine) and spend our time on decisions and testing instead of typing boilerplate. |
+| **Where (Akshat)** | **Monday:** the data pipeline (Places365 and Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook with three setups compared, the ONNX export and the Hugging Face model card. **Tuesday:** the model server (Gradio + ONNX Runtime, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, a load test (p99 latency). **Wed/Thu:** the first Cloudflare app (chroma-team8) and bringing Bo's live walk inside it. |
+| **Where (Bhavini)** | **Wednesday–Friday:** the final Cloudflare app (chroma-jam): accounts, friends, chat, jams with the server as the conductor, saving and sharing tracks, the video recorder, the redesign (one look, phone and computer layouts), the proofs. **After the review:** the fixes the reviewers listed (team password, `02_model_server/`, `03_app/diagrams/`, diagram drift, two new diagrams, this README). |
+| **Where (Bo)** | _to add_ |
+| **How (Akshat)** | I directed it step by step and checked every result. I told it, for example, to "compare a dense and a conv autoencoder with the same split and seed", to "run a load test on our app for p99 latency and connection waits", and that "the real application is a live video feed with a changing music track", not photo upload. **Changed:** I made `/embed` required, moved the product from single photos to the live walk, and stored photos in D1 instead of R2. **Rejected:** an R2 bucket (it needs a payment card), a class hand-in it built for the wrong project, and photos or secrets in git. |
+| **How (Bhavini)** | I directed it step by step and tested each step (local server, scripted checks, two browser windows, our own phones) before it went live. I told it, for example, that "phones in a jam should not talk to each other; the server is the conductor", "the dashboard only for the three of us", "keep our design, only fix the alignment", and "the jam isn't syncing on our phones: find out why". **Changed:** who sees the dashboard, required names, the team password only for the three team accounts, the layout for phone and computer. **Rejected:** a redesign that changed our look, putting all our files on Hugging Face, and claims our tests disproved (that a jam ends when the driver leaves). |
+| **How (Bo)** | _to add_ |
 
-**Lessons learned:**
+**Lessons learned (Akshat):** the AI writes code fast, but every number and every diagram has to be checked
+against the real code; the course review found exactly that kind of drift. One clear step at a time, tested
+before it goes live, works far better than a big request.
 
-- **A tool needs a clear driver.** It worked best when we said exactly what we wanted, one step at a time, and checked each result before the next.
-- **Every number and diagram must be checked against the real code.** The AI writes code fast, but our code, diagrams and READMEs drifted apart several times (retries, file paths, which app is deployed); the course review found exactly that.
-- **Test on the real thing.** Jams worked in two browser windows and failed on phones (tempo flip-flops, missing beats, a phone in silent mode); only real devices showed it.
-- **A secret written once stays in the history.** An early password ended up in a committed file. We moved to Cloudflare secrets and checks before every push.
+**Lessons learned (Bhavini):** test on the real thing: jams worked in two browser windows and failed on phones (tempo
+flip-flops, missing beats, a phone in silent mode), and only real devices showed it. A secret written once stays in the
+git history, so secrets live only in Cloudflare and we check before every push.
+
+**Lessons learned (Bo):** _to add_
 
 ## Licence
 
