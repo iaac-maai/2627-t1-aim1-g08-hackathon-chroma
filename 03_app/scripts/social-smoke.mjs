@@ -45,9 +45,8 @@ check("the same Gmail inbox again (no dots, +tag) is refused", (await client().f
 const sug = (await g.call("GET", `/api/username?u=${users.A}&name=Ana%20Lopez`)).data;
 check("a taken username → three free suggestions", sug?.ok === false && sug.suggestions?.length === 3 && !sug.suggestions.includes(users.A), JSON.stringify(sug?.suggestions));
 check("a free username → ok", (await g.call("GET", `/api/username?u=free_${tag}`)).data?.ok === true);
-check("username check needs the team password first", (await client().call("GET", `/api/username?u=x_${tag}`)).status === 403);
 // forgot your password? → an email with a link (local: MAIL_DEV_LOG=1 puts the link in a header) → new password
-const f = client(); await f.form("/api/team", { team: TEAM, next: "/login" });
+const f = client();
 check("forgot for an unknown account looks the same (no hint)", (await f.form("/api/forgot", { login: `nobody_${tag}` })).location?.includes("sent=1"));
 const fr = await f.form("/api/forgot", { login: users.C });
 check("forgot → 'check your email' and a reset link is made", fr.location?.includes("sent=1") && /\/reset\?t=[0-9a-f]{64}$/.test(fr.devLink || ""), fr.devLink ? "link made" : "no link");
@@ -58,21 +57,13 @@ check("new password saved, logged in", (await f.form("/api/reset", { t, password
 check("the link works only once", (await f.form("/api/reset", { t, password: `again-${tag}-pass`, again: `again-${tag}-pass` })).location?.includes("expired"));
 check("old password no longer works", (await f.form("/api/login", { login: users.C, password: `pw-${tag}-C-long` })).location?.includes("wrong"));
 check("new password works", (await f.form("/api/login", { login: users.C, password: `new-${tag}-pass` })).location?.endsWith("/"));
-check("forgot needs the team password first", (await client().form("/api/forgot", { login: users.C })).location?.includes("team=1"));
 const me = await A.call("GET", "/api/me");
 check("GET /api/me", me.status === 200 && me.data.user.username === users.A && typeof me.data.now === "number");
 const A2 = client();
-check("sign-up without the team password is refused", (await client().form("/api/register", { name: "N", email: `n_${tag}@example.test`, username: `n_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("team"));
-check("log-in with a wrong team password is refused", (await client().form("/api/login", { team: "not-the-team-password", login: users.A, password: `pw-${tag}-A-long` })).location?.includes("team"));
-check("the old team-admin log-in (no username) is gone", !(await client().form("/api/login", { team: TEAM, login: "", password: TEAM })).location?.endsWith("/"));
-// the team password once per device: /api/team remembers it, then the login needs only the account's own password
-const dev = client();
-check("a new device has not given the team password", (await dev.call("GET", "/api/team")).data?.ok === false);
-check("wrong team password at /api/team is refused", (await dev.form("/api/team", { team: "not-the-team-password", next: "/login" })).location?.includes("team=1"));
-check("log-in with only your own password, on a new device, is refused", (await dev.form("/api/login", { login: users.A, password: `pw-${tag}-A-long` })).location?.includes("team=1"));
-check("right team password at /api/team: the device is remembered", (await dev.form("/api/team", { team: TEAM, next: "/login" })).location?.endsWith("/login") && (await dev.call("GET", "/api/team")).data?.ok === true);
-check("then one password box is enough: log in with your own password", (await dev.form("/api/login", { login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
-check("the team password alone never logs into an account", !(await client().form("/api/login", { team: TEAM, login: users.A, password: TEAM })).location?.endsWith("/"));
+// the one Password box: your own password; the team password only opens the three team accounts (ADMINS)
+check("sign-up needs no team password", (await client().form("/api/register", { name: "N", email: `n_${tag}@example.test`, username: `n_${tag}`.slice(0, 20), password: "longenough1" })).location?.endsWith("/"));
+check("a normal account cannot log in with the team password", (await client().form("/api/login", { login: users.A, password: TEAM })).location?.includes("wrong"));
+check("no username + team password logs nobody in", (await client().form("/api/login", { login: "", password: TEAM })).location?.includes("wrong"));
 check("log in by username", (await A2.form("/api/login", { team: TEAM, login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
 check("log in by email", (await client().form("/api/login", { team: TEAM, login: `${users.A}@example.test`, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
 check("wrong password", (await client().form("/api/login", { team: TEAM, login: users.A, password: "nope-nope" })).location?.includes("wrong"));

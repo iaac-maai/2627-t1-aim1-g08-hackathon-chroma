@@ -1,6 +1,6 @@
-// POST /api/register (form): the team password, name, email, username, password (8+) are all required; persona is optional.
+// POST /api/register (form): name, email, username, password (8+) are all required; persona is optional.
 // Makes the account and logs in straight away. If INVITE_CODE is set (a secret), sign-up needs that code.
-import { makeSession, sessionCookie, hashPassword, same, teamOk, teamPassed, teamCookie, cleanUsername, now, where } from "../_lib/auth.js";
+import { makeSession, sessionCookie, hashPassword, cleanUsername, now, where } from "../_lib/auth.js";
 import { personaCookie } from "../_lib/persona.js";
 import { usernameProblem, usernameTaken, emailTaken } from "../_lib/accounts.js";
 
@@ -13,7 +13,6 @@ export async function onRequestPost({ request, env }) {
   const back = (error) => Response.redirect(new URL(`/register?error=${encodeURIComponent(error)}&u=${encodeURIComponent(username)}&e=${encodeURIComponent(email)}&n=${encodeURIComponent(name)}`, request.url), 302);
 
   if (env.INVITE_CODE && !same(String(form.get("invite") || ""), env.INVITE_CODE)) return back("That invite code is not right.");
-  if (!(await teamPassed(env, request, form.get("team")))) { await new Promise((r) => setTimeout(r, 400)); return Response.redirect(new URL("/register?team=1", request.url), 302); }
   if (!name) return back("Please add your name.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return back("That email address does not look right.");
   const problem = usernameProblem(username);          // format, and the team's reserved names
@@ -32,6 +31,5 @@ export async function onRequestPost({ request, env }) {
   const headers = new Headers({ Location: "/" });
   headers.append("Set-Cookie", sessionCookie(await makeSession(env, id), request));
   headers.append("Set-Cookie", personaCookie(form.get("persona") || "", request));
-  if (teamOk(env, form.get("team"))) headers.append("Set-Cookie", await teamCookie(env, request));   // typed now: remember this device
   return new Response(null, { status: 302, headers });
 }

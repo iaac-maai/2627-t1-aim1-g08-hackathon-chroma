@@ -1,8 +1,8 @@
 // POST /api/forgot (form): "login" = username or email.
 // Like Google: if an account matches, Chroma emails it a link to choose a new password (valid 1 hour, works once).
 // The answer is always the same ("check your email"), so nobody can find out which emails have an account.
-// Needs the team password first (this device), like log-in. At most 3 links per account per hour.
-import { teamPassed, now } from "../_lib/auth.js";
+// At most 3 links per account per hour.
+import { now } from "../_lib/auth.js";
 import { emailKey } from "../_lib/accounts.js";
 import { sendMail, mailReady } from "../_lib/mail.js";
 
@@ -12,7 +12,6 @@ export const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest
 export async function onRequestPost({ request, env }) {
   const form = await request.formData();
   const back = (q) => Response.redirect(new URL(`/forgot?${q}`, request.url), 302);
-  if (!(await teamPassed(env, request, form.get("team")))) return Response.redirect(new URL("/login?team=1", request.url), 302);
   if (!mailReady(env)) return back("nomail=1");
   const login = String(form.get("login") || "").trim().replace(/^@/, "").toLowerCase().slice(0, 120);
   if (!login) return back("sent=1");

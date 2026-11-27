@@ -20,23 +20,22 @@ the frame on to Render.
 
 ## How a user logs in
 
-Two locks, both checked on the server, one password box at a time:
+One form: **username or email** and one **Password** box, both checked on the server.
 
-1. **The shared team password** (the Cloudflare secret `APP_PASSWORD`, sent with the course hand-in, never in this
-   repository), once on each device: `POST /api/team` checks it and gives the device a signed `team` cookie for 30 days
-   (an HMAC of its expiry and the current team password, never the password itself; a new team password makes every
-   device ask again).
-2. **Your own account**: username or email + your password (stored only as a PBKDF2 hash).
+- Everyone logs in with their own account (password stored only as a PBKDF2 hash).
+- The **shared team password** (the Cloudflare secret `APP_PASSWORD`, sent with the course hand-in, never in this
+  repository) also works in the Password box, but only for the three team accounts in `ADMINS`
+  (@bhavini, @aksster, @boderoeck). It never opens anyone else's account.
+- Anyone else makes an account on the sign-up page.
 
-Sign-up and log-in are refused without step 1, so the app stays closed to anyone without the team password, and the
-team password alone never opens anyone's account. Without the login cookie every `/api/...` route answers **401**.
+Without the login cookie every `/api/...` route answers **401**.
 
 ## Accounts
 
 - **One account per person:** usernames are unique (also in the database), and there is one account per email.
   Gmail ignores dots and anything after "+", so `a.b+x@gmail.com` counts as `ab@gmail.com` (`functions/_lib/accounts.js`).
 - **Taken? Pick another:** while you type, the sign-up page says if a username is free; if not, it offers three free
-  ones to tap, like Google (`GET /api/username`, only after the team password).
+  ones to tap, like Google (`GET /api/username`).
 - **Reserved:** the team's names (bhavini, akshat/aksster, bo/boderoeck, and words like admin or chroma) cannot be used
   by anyone else. The team dashboard (`/admin`) opens only for @bhavini, @aksster and @boderoeck (`ADMINS`).
 - **"@" is built in:** username boxes already show the "@"; for "username or email" boxes it steps aside when you type an email.

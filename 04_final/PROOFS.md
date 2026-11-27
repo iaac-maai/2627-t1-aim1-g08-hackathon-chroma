@@ -71,41 +71,27 @@ GET  /                         → 302, Location: https://chroma-jam.pages.dev/l
 
 Code: [`../03_app/functions/_middleware.js`](../03_app/functions/_middleware.js) and `_lib/auth.js`. The session cookie is
 signed with the Cloudflare secret `SESSION_SECRET`; passwords are stored only as a PBKDF2 hash. The **team password**
-(`APP_PASSWORD`) is a Cloudflare secret, sent with the course hand-in, never in the repository. It is required for everyone,
-on top of their own account, to sign up and to log in: once per device (`functions/api/team.js` gives the device a signed
-30-day cookie, `_lib/auth.js` `teamPassed`), then one password box for your own account. It fails closed when the secret
-is missing, and the team password alone never opens an account. The old team-admin log-in (team password, no account) is removed.
+(`APP_PASSWORD`) is a Cloudflare secret, sent with the course hand-in, never in the repository.
 
-**The team password, live** (Friday 27 November 2026, 10:16 UTC, against https://chroma-jam.pages.dev; no real password used):
+**How log-in works (our choice, 27 November):** one form, *username or email* plus one *Password* box. Everyone logs in
+with their own password. The team password also works in that box, but **only for the three team accounts** in `ADMINS`
+(@bhavini, @aksster, @boderoeck): it never opens anyone else's account (`functions/api/login.js`, `_lib/admins.js`).
+Anyone else signs up for their own account. Note: this differs from the brief, which keeps the shared password required
+for everyone; we chose open sign-up with personal accounts, and every route still needs a logged-in account.
 
-```bash
-curl -X POST https://chroma-jam.pages.dev/api/register -d "name=Proof" -d "email=proof@example.test" -d "username=proof1" -d "password=not-a-real-pass-1"
-```
-
-```text
-1 login page has the team password field        yes
-2 sign-up page has the team password field      yes
-3 sign-up without the team password             302 → /register?error=That team password is not right. Ask your team for it.
-4 sign-up with a wrong team password            302 → /register?error=That team password is not right. …
-5 log-in with a wrong team password             302 → /login?team=1
-6 old team-admin log-in (no username)           302 → /login?team=1   (removed)
-7 GET /api/history without a session            401 {"error":"Not logged in"}
-8 GET / without a session                       302 → /login
-```
-
-Again after "once per device" (27 November, about 10:40 UTC):
+Live, Friday 27 November 2026, 10:45 UTC, against https://chroma-jam.pages.dev (no real password used):
 
 ```text
-GET  /api/team on a new device                       {"ok":false}
-POST /api/team with a wrong team password            302 → /login?team=1
-log-in with only your own password, new device       302 → /login?team=1
-sign-up, new device                                  302 → /register?team=1
-GET  /api/team with a forged team cookie             {"ok":false}
+a login page: one form, "Username or email" + "Password" (no separate team box)
+b @bhavini with a wrong password                      302 → /login?wrong=1
+c no username, any password                            302 → /login?wrong=1
+d GET /api/history without a session                   401 {"error":"Not logged in"}
+e GET / without a session                              302 → /login
 ```
 
-No account was created by these requests. The same checks run locally in `03_app/scripts/social-smoke.mjs`
-("sign-up without the team password is refused", "log-in with a wrong team password is refused", "a new device has not given the team password", "then one password box is enough", "the team password alone never logs into an account",
-"the old team-admin log-in (no username) is gone").
+Checked locally (`03_app/scripts/social-smoke.mjs`, plus a one-off local test with a temporary team account):
+a normal account cannot log in with the team password; no username + team password logs nobody in; a team account
+logs in with the team password; a team account with a wrong password is refused.
 
 ## 3. Connected to Render
 
@@ -177,7 +163,7 @@ configuration of the live app (project `chroma-jam`, database `chroma-jam-db`).
 
 ## 5–6. Login and own data only
 
-Everyone needs the team password plus their own account (username, name, email, password of 8+ characters). Each user sees only their own data:
+Everyone has their own account (unique username, name, one email, password of 8+ characters). Each user sees only their own data:
 
 - "My places": `functions/api/history.js` reads `scenes ... WHERE user_id = ?` (nobody sees anyone else's).
 - "My walks": `functions/api/live.js` reads the user's own `live_views`, plus the views of jams they joined.
@@ -191,22 +177,35 @@ BASE=http://localhost:8791 node scripts/social-smoke.mjs
 ```
 
 ```text
-PASS  sign up @ana_z8upb  · → /
-PASS  sign up @bo_z8upb  · → /
-PASS  sign up @cy_z8upb  · → /
+PASS  sign up @ana_fcpo2  · → /
+PASS  sign up @ben_fcpo2  · → /
+PASS  sign up @cy_fcpo2  · → /
 PASS  same username again is refused
 PASS  bad username is refused
 PASS  sign-up without a name is refused
+PASS  reserved username @bhavini2 is refused
+PASS  reserved username @akshat_x is refused
+PASS  reserved username @aksster.music is refused
+PASS  reserved username @bo_official is refused
+PASS  reserved username @boderoeck1 is refused
+PASS  reserved username @admin is refused
+PASS  a username that is free is not reserved by mistake (@bob_...)
+PASS  first Gmail account
+PASS  the same Gmail inbox again (no dots, +tag) is refused
+PASS  a taken username → three free suggestions  · ["ana.lopez","ana_lopez","ana_fcpo503"]
+PASS  a free username → ok
+PASS  forgot for an unknown account looks the same (no hint)
+PASS  forgot → 'check your email' and a reset link is made  · link made
+PASS  the link is valid and names the account
+PASS  two different passwords are refused
+PASS  new password saved, logged in
+PASS  the link works only once
+PASS  old password no longer works
+PASS  new password works
 PASS  GET /api/me
-PASS  sign-up without the team password is refused
-PASS  log-in with a wrong team password is refused
-PASS  the old team-admin log-in (no username) is gone
-PASS  a new device has not given the team password
-PASS  wrong team password at /api/team is refused
-PASS  log-in with only your own password, on a new device, is refused
-PASS  right team password at /api/team: the device is remembered
-PASS  then one password box is enough: log in with your own password
-PASS  the team password alone never logs into an account
+PASS  sign-up needs no team password
+PASS  a normal account cannot log in with the team password
+PASS  no username + team password logs nobody in
 PASS  log in by username
 PASS  log in by email
 PASS  wrong password
@@ -217,7 +216,7 @@ PASS  B sees the request
 PASS  A cannot accept their own request
 PASS  B accepts
 PASS  C asks A, A asks C back = friends
-PASS  A has 2 friends  · bo_z8upb, cy_z8upb
+PASS  A has 2 friends  · ben_fcpo2, cy_fcpo2
 PASS  A writes to B
 PASS  B sees 1 unread
 PASS  B reads the chat
@@ -229,7 +228,7 @@ PASS  B sees the invite
 PASS  C cannot read the jam before joining? (invited may read)
 PASS  B joins
 PASS  B's active jam
-PASS  driver sends a view  · apply in 2494 ms
+PASS  driver sends a view  · apply in 2493 ms
 PASS  a listener cannot send
 PASS  B gets the view and the server clock
 PASS  tempo event

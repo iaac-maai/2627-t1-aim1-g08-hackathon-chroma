@@ -17,7 +17,7 @@ same walk on the same beat, and anyone in the jam can take over the camera. That
 
 | What | URL |
 |---|---|
-| App (the team password, sent with the hand-in, is needed to sign up and to log in; then each person has their own account) | https://chroma-jam.pages.dev |
+| App (make your own account; the team password, sent with the hand-in, also opens the three team accounts) | https://chroma-jam.pages.dev |
 | Model server (Render, free plan: sleeps after 15 min, ~1 min to wake) | https://team8-chroma-model.onrender.com |
 | Model (Hugging Face) | https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae |
 

@@ -33,8 +33,7 @@
   const q = new URLSearchParams(location.search), msg = document.getElementById("msg");
   if (q.has("sent")) { msg.textContent = "If that is a Chroma account, an email with a link is on its way. Check your inbox (and spam); the link works for 1 hour."; msg.className = "status ok"; }
   if (q.has("nomail")) msg.textContent = "Email is not set up yet. Ask the Chroma team to reset your password.";
-  // the team password comes first on this device (like log-in)
-  fetch("/api/team").then((r) => r.json()).then(({ ok }) => { if (!ok) location.replace("/login"); else document.getElementById("login").focus(); }).catch(() => {});
+  document.getElementById("login").focus();
 </script>
 </body>
 </html>

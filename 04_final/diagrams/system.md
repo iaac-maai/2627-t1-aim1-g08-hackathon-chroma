@@ -32,7 +32,7 @@ flowchart LR
   LIVE -->|"camera frame + session cookie"| MW
   JAM -->|"check-in, driver's view events"| MW
   MW --> API
-  SECRET -.->|"signs sessions; team password once per device (30-day signed cookie)"| API
+  SECRET -.->|"signs sessions; team password opens the 3 team accounts"| API
   API -->|"POST + GET /gradio_api/call/predict<br/>retry while waking"| GR
   API -->|"GET / (wake on page load)"| GR
   GR --> AE
@@ -56,7 +56,7 @@ flowchart LR
 | page → Functions (photo + cookie) | `03_app/public/index.html` (`fetch("/api/predict")`) |
 | live walk → Functions (frame) | `public/index.html` → `/gradio_api/call/predict` on our own app; Bo's engine in `public/engine` |
 | login check, else 401 | `03_app/functions/_middleware.js`, `_lib/auth.js` (`readSession`) |
-| accounts, sessions | `functions/api/register.js`, `login.js` (PBKDF2 hash, `users`, `logins`); `SESSION_SECRET` signs the cookie; `APP_PASSWORD` = the team password, required at sign-up and log-in (`_lib/auth.js` `teamOk`) |
+| accounts, sessions | `functions/api/register.js`, `login.js` (PBKDF2 hash, `users`, `logins`); `SESSION_SECRET` signs the cookie; `APP_PASSWORD` = the team password, also accepted for the 3 team accounts (`login.js`, `_lib/admins.js`) |
 | friends, chat | `functions/api/friends/`, `users/search.js`, `messages.js`; `_lib/social.js` |
 | jam check-in and events | `public/jam.js` ↔ `functions/api/jams/`, `_lib/jam.js` (`addEvent`: `apply_at` = now + 2.5 s) |
 | Functions → Render, with retry | `functions/_lib/model.js` (`startJob`, `readJob`), `MODEL_URL` in `wrangler.toml` |

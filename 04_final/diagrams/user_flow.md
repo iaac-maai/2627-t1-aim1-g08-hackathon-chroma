@@ -6,16 +6,12 @@ What a user does, step by step, and what they see. Code for each step: see the a
 ```mermaid
 flowchart TD
   A[Open chroma-jam.pages.dev] --> B{Logged in?}
-  B -- no --> TD{"This device already gave<br/>the team password? (30 days)"}
-  TD -- no --> TP0[One box: the team password] --> TQ{Right?}
-  TQ -- no --> TP0
-  TQ -- yes --> C
-  TD -- yes --> C[Login page: username or email + your own password,<br/>pick one of five listener types or none]
+  B -- no --> C[Login page: username or email + Password,<br/>pick one of five listener types or none]
   C --> N{Have an account?}
-  N -- no --> R[Sign-up page: username, name, email, your own password 8+] --> RE{Username and email free?}
+  N -- no --> R[Sign-up page: username, name, email, password 8+] --> RE{Username and email free?}
   RE -- no --> R
   RE -- yes --> E
-  N -- yes --> D{Own password right?}
+  N -- yes --> D{"Own password right?<br/>(team accounts: or the team password)"}
   D -- no --> C
   D -- yes --> E[Home page<br/>model starts waking up in the background]
   B -- yes --> E
