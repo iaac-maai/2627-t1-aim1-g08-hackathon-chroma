@@ -15,7 +15,7 @@ curl -N https://team8-chroma-model.onrender.com/gradio_api/call/predict/<event_i
 |---|---|---|---|---|---|---|
 | <img src="beach_barceloneta.jpg" width="140"> `beach_barceloneta.jpg` | waterfront | green (0.68) ✗ | day | winter | -0.543 | 0.496 |
 | <img src="market_encants.jpg" width="140"> `market_encants.jpg` | market | green (0.58) ✗ | day | winter | 0.085 | 0.575 |
-| ![](metro_l10.jpg) `metro_l10.jpg` | transit | transit (0.6) ✓ | day | summer | 0.055 | 0.439 |
+| <img src="metro_l10.jpg" width="140"> `metro_l10.jpg` | transit | transit (0.6) ✓ | day | summer | 0.055 | 0.439 |
 | <img src="park_night.jpg" width="140"> `park_night.jpg` | green | transit (0.51) ✗ | night | winter | 0.472 | 0.323 |
 | <img src="street_avenue.jpg" width="140"> `street_avenue.jpg` | street | green (0.5) ✗ | day | summer | 0.13 | 0.542 |
 | <img src="street_old_town.jpg" width="140"> `street_old_town.jpg` | street | transit (0.7) ✗ | night | winter | 0.674 | 0.4 |
