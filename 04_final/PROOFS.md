@@ -145,6 +145,10 @@ the git history."*):
 >   printed **no secret names** for production or preview. Check this in the Cloudflare dashboard (Pages → chroma-team8 →
 >   Settings → Variables and Secrets). Without `APP_PASSWORD` nobody can log in.
 
+**The old password on chroma-team8 (27 November):** off. Akshat removed it from his project, so it opens nothing
+(checked live: `https://chroma-team8.pages.dev/` → 302 to `/login`, `/api/history` → 401). The old password exists only
+in the old workspace history.
+
 **Re-check, Friday 27 November** (after the review): `npx wrangler pages secret list --project-name chroma-jam` shows
 `APP_PASSWORD` and `SESSION_SECRET` (both encrypted). The new team password is only in Cloudflare and in the course
 hand-in, never in this repository. `03_app/wrangler.toml` now holds the

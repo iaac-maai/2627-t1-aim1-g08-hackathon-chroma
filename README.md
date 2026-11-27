@@ -79,7 +79,7 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 
 A small **convolutional autoencoder** learns to squeeze a photo into **64 numbers** and rebuild it. We never tell it
 what a place is: it learns how places *look*. For a new photo the model server compares its 64 numbers with a library
-of labelled scenes and lets the 10 nearest vote on the place, time of day and season. Notebook, data and every result:
+of labelled scenes and lets the 10 nearest vote on the place, time of day and season. The ONNX model (7 MB) gives the same numbers as PyTorch (max difference 7 × 10⁻⁷). Notebook, data and every result:
 [`01_autoencoder/README.md`](01_autoencoder/README.md). The model is on Hugging Face:
 [iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae).
 
@@ -96,7 +96,7 @@ bigger code rebuilds better but does not find places better. We use **B · conv-
 
 ![Three setups: test MSE and place precision@5](01_autoencoder/figures/06_setups.svg)
 
-**Training:** train and validation loss fall together and stay close; validation flattens after about 6 epochs (with small bumps), so the models do not overfit in 12 epochs.
+**Training** (split 80/10/10, seed 8, 64 × 64 RGB, 12 epochs, Adam 1e-3, batch 128): train and validation loss fall together and stay close; validation flattens after about 6 epochs (with small bumps), so the models do not overfit in 12 epochs.
 
 ![Loss curves](01_autoencoder/figures/02_loss_curves.png)
 
@@ -110,9 +110,9 @@ bigger code rebuilds better but does not find places better. We use **B · conv-
 
 | | Result | Note |
 |---|---|---|
-| Place, library test set | **precision@5 = 0.352** (chance 0.218) | of the 5 nearest scenes, 35 % are the same place: 1.6 × chance, without ever seeing a label |
+| Place, library test set (79 photos, six places) | **precision@5 = 0.352** (chance 0.218) | of the 5 nearest scenes, 35 % are the same place: 1.6 × chance, without ever seeing a label |
 | Place, 27 real Barcelona photos | **9 of 27 right** | Bo's test on our own photos |
-| Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. The app ignores a time or season under 50 % confidence |
+| Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. Season labels lean to "summer"; spring and autumn are rare (18 and 16 photos). The app ignores a time or season under 50 % confidence |
 
 **Where it fails:** it groups photos by light and colour more than by kind of place: a bright beach finds bright
 snowy mountains, a dark metro finds a night market. The library has no club or square photos, so it never answers
@@ -196,19 +196,19 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
-<!-- DRAFT: Akshat, Bo, Bhavini: check every row, correct it in your own words, then delete this line. -->
+<!-- DRAFT: Bhavini and Akshat's parts are in; Bo's part is still to come. Each of us checks our own lines, then delete this note. -->
 
 | | |
 |---|---|
-| **Tools** | Claude Code (an AI coding agent), as a tool for writing and checking code. Inside the product (not as helpers): CLIP ViT-B/32 for zero-shot labels, our own autoencoder, the Audio Spectrogram Transformer for genre statistics |
+| **Tools** | Claude Code (an AI coding agent), used by each of us in our own sessions, as a tool for writing and checking code. Inside the product (not as helpers): CLIP ViT-B/32 for zero-shot labels, our own autoencoder, the Audio Spectrogram Transformer for genre statistics |
 | **Why** | To build what we had designed, quickly: three people, five days, a full chain (data → model → server → app → music). The idea of Chroma, the use case, the features, the design and every decision came from us; the tool turned our instructions into code and explained unfamiliar tools (Gradio, Render, Cloudflare Pages Functions, D1, Tone.js) |
-| **Where** | **Monday:** code for data preparation and the autoencoder notebook (three setups, ONNX export), to our plan. **Tuesday:** the Gradio model server, `render.yaml`, `call_api.ipynb`. **Wednesday:** the Cloudflare app (password check, D1, wake-up and retries) and Mermaid versions of our Miro diagrams. **Thursday–Friday:** the features we specified: accounts, friends, chat, jams, saving and sharing tracks, the redesign, the proofs. **After the review:** the fixes the reviewers listed |
-| **How** | **We directed it step by step.** Each time we said what we wanted in plain words and how it should behave, for example: "phones in a jam should not talk to each other; the server is the conductor", "show the camera while the music plays", "the dashboard only for the three of us", "keep our design, only fix the alignment", "the jam isn't syncing on our phones: find out why". The tool wrote the code for that one step; we tested it (local server, 71 scripted checks, two browser windows, our own phones) and only then let it go live. **We changed** its work when it did not match what we wanted (the layout, who sees the dashboard, required names, the team password only for the three team accounts). **We rejected** what we did not want: a redesign that changed our look, putting all our files on Hugging Face, and claims our tests disproved. We had it check our diagrams against the code and scan for secrets (`04_final/PROOFS.md` §4). The three statements are our own |
+| **Where** | **Akshat** · *Monday:* the data pipeline (Places365 + Wikimedia Barcelona, close-up filter, CLIP labels in Colab, palettes and gradient maps), the autoencoder notebook (three setups compared), ONNX export, the Hugging Face model card. *Tuesday:* the model server (Gradio + ONNX, the scene card), the Render deploy, pinned versions, the `/embed` endpoint, the load test (p99 latency). *Wednesday–Thursday:* the first Cloudflare app (chroma-team8) and putting Bo's live walk inside it.<br>**Bhavini** · *Wednesday–Friday:* the final Cloudflare app: accounts, friends, chat, jams, saving and sharing tracks, the video recorder, the redesign and the proofs. *After the review:* the fixes the reviewers listed.<br>**Bo** · *to come* |
+| **How** | **We directed it step by step** and checked each result before the next. Examples of what we asked: *Akshat:* "compare a dense and a conv autoencoder with the same split and seed", "run a load test on our app for p99 latency and connection waits", "the real application is a live video feed with a changing music track, not photo upload". *Bhavini:* "phones in a jam should not talk to each other; the server is the conductor", "the dashboard only for the three of us", "keep our design, only fix the alignment", "the jam isn't syncing on our phones: find out why". Each step was tested (local server, 90 scripted checks, two browser windows, our own phones) before it went live.<br>**Changed:** *Akshat:* made `/embed` required when the tool treated it as optional; moved the product from single photos to the live walk; had photos stored in D1 instead of R2. *Bhavini:* who sees the dashboard, required names, the team password only for the three team accounts, the layout for phone and computer.<br>**Rejected:** *Akshat:* an R2 bucket (it needs a payment card); a class hand-in it built for the wrong project (redone for Chroma); photos or secrets in git, and AI co-author lines on commits. *Bhavini:* a redesign that changed our look; putting all our files on Hugging Face; claims our tests disproved. The three statements are our own |
 
 **Lessons learned:**
 
 - **A tool needs a clear driver.** It worked best when we said exactly what we wanted, one step at a time, and checked each result before the next.
-- **Drift is easy.** Code, diagrams and READMEs went out of step several times (retries, file paths, which app is deployed). Checking every arrow against the code found most of it; the course review found the rest.
+- **Every number and diagram must be checked against the real code.** The AI writes code fast, but our code, diagrams and READMEs drifted apart several times (retries, file paths, which app is deployed); the course review found exactly that.
 - **Test on the real thing.** Jams worked in two browser windows and failed on phones (tempo flip-flops, missing beats, a phone in silent mode); only real devices showed it.
 - **A secret written once stays in the history.** An early password ended up in a committed file. We moved to Cloudflare secrets and checks before every push.
 

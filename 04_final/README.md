@@ -119,5 +119,5 @@ tracks and shared playlists (done on Friday) into a feed of places your friends 
 - **Jams poll the server about once a second** (no WebSockets on Pages Functions), so a change is announced 2.5 s ahead.
   A jam ends if the driver's phone is silent for a minute.
 - **Walk sensors need a phone:** steps and compass need motion permission (iPhone asks after a tap). On a laptop the photo and chance pick the style.
-- **The old team password is in the git history** (Tuesday's `HANDIN.md`). It does not work on chroma-jam (a new
-  team password is set there as a Cloudflare secret); it still works on the older chroma-team8 until Akshat changes it (see `PROOFS.md` §4).
+- **The old team password is in the git history** (Tuesday's `HANDIN.md`). It opens nothing: chroma-jam has a new team
+  password (a Cloudflare secret), and Akshat removed it from the older chroma-team8 (see `PROOFS.md` §4).
