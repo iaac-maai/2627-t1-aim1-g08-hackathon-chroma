@@ -17,7 +17,7 @@ function client() {
     const r = await fetch(BASE + path, { method, headers, body, redirect: "manual" });
     for (const c of r.headers.getSetCookie?.() ?? []) { const [kv] = c.split(";"); const [k, v] = kv.split("="); if (/Max-Age=0/.test(c)) delete jar[k]; else jar[k] = v; }
     const text = await r.text(); let data; try { data = JSON.parse(text); } catch { data = text; }
-    return { status: r.status, data, location: r.headers.get("location") };
+    return { status: r.status, data, location: r.headers.get("location"), devLink: r.headers.get("x-dev-reset-link") };
   };
   return { jar, call,
     json: (m, p, o) => call(m, p, JSON.stringify(o), "application/json"),
@@ -25,7 +25,7 @@ function client() {
 }
 const tag = Math.random().toString(36).slice(2, 7);
 const A = client(), B = client(), C = client(), anon = client();
-const users = { A: `ana_${tag}`, B: `bo_${tag}`, C: `cy_${tag}` };
+const users = { A: `ana_${tag}`, B: `ben_${tag}`, C: `cy_${tag}` };
 
 // accounts
 for (const [k, c] of [["A", A], ["B", B], ["C", C]]) {
@@ -35,6 +35,30 @@ for (const [k, c] of [["A", A], ["B", B], ["C", C]]) {
 check("same username again is refused", (await anon.form("/api/register", { team: TEAM, name: "X", email: `x_${tag}@example.test`, username: users.A, password: "longenough1" })).location?.includes("taken"));
 check("bad username is refused", (await anon.form("/api/register", { team: TEAM, name: "Y", email: `y_${tag}@example.test`, username: "a b", password: "longenough1" })).location?.includes("error"));
 check("sign-up without a name is refused", (await anon.form("/api/register", { team: TEAM, email: `z_${tag}@example.test`, username: `z_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("name"));
+// usernames: the team's names are reserved, every username is unique, one account per email (Gmail dots and + count once)
+for (const u of ["bhavini2", "akshat_x", "aksster.music", "bo_official", "boderoeck1", "admin"])
+  check(`reserved username @${u} is refused`, (await client().form("/api/register", { team: TEAM, name: "R", email: `r_${u}_${tag}@example.test`, username: u, password: "longenough1" })).location?.includes("error"));
+check("a username that is free is not reserved by mistake (@bob_...)", (await client().form("/api/register", { team: TEAM, name: "Bob", email: `bob_${tag}@example.test`, username: `bob_${tag}`, password: "longenough1" })).location?.endsWith("/"));
+const g = client();
+check("first Gmail account", (await g.form("/api/register", { team: TEAM, name: "G", email: `chroma.test.${tag}@gmail.com`, username: `g1_${tag}`, password: "longenough1" })).location?.endsWith("/"));
+check("the same Gmail inbox again (no dots, +tag) is refused", (await client().form("/api/register", { team: TEAM, name: "G", email: `chromatest${tag}+x@gmail.com`, username: `g2_${tag}`, password: "longenough1" })).location?.includes("email"));
+const sug = (await g.call("GET", `/api/username?u=${users.A}&name=Ana%20Lopez`)).data;
+check("a taken username → three free suggestions", sug?.ok === false && sug.suggestions?.length === 3 && !sug.suggestions.includes(users.A), JSON.stringify(sug?.suggestions));
+check("a free username → ok", (await g.call("GET", `/api/username?u=free_${tag}`)).data?.ok === true);
+check("username check needs the team password first", (await client().call("GET", `/api/username?u=x_${tag}`)).status === 403);
+// forgot your password? → an email with a link (local: MAIL_DEV_LOG=1 puts the link in a header) → new password
+const f = client(); await f.form("/api/team", { team: TEAM, next: "/login" });
+check("forgot for an unknown account looks the same (no hint)", (await f.form("/api/forgot", { login: `nobody_${tag}` })).location?.includes("sent=1"));
+const fr = await f.form("/api/forgot", { login: users.C });
+check("forgot → 'check your email' and a reset link is made", fr.location?.includes("sent=1") && /\/reset\?t=[0-9a-f]{64}$/.test(fr.devLink || ""), fr.devLink ? "link made" : "no link");
+const t = new URL(fr.devLink || "http://x/reset?t=0").searchParams.get("t");
+check("the link is valid and names the account", (await f.call("GET", `/api/reset?t=${t}`)).data?.username === users.C);
+check("two different passwords are refused", (await f.form("/api/reset", { t, password: `new-${tag}-pass`, again: "something-else" })).location?.includes("error"));
+check("new password saved, logged in", (await f.form("/api/reset", { t, password: `new-${tag}-pass`, again: `new-${tag}-pass` })).location?.endsWith("/"));
+check("the link works only once", (await f.form("/api/reset", { t, password: `again-${tag}-pass`, again: `again-${tag}-pass` })).location?.includes("expired"));
+check("old password no longer works", (await f.form("/api/login", { login: users.C, password: `pw-${tag}-C-long` })).location?.includes("wrong"));
+check("new password works", (await f.form("/api/login", { login: users.C, password: `new-${tag}-pass` })).location?.endsWith("/"));
+check("forgot needs the team password first", (await client().form("/api/forgot", { login: users.C })).location?.includes("team=1"));
 const me = await A.call("GET", "/api/me");
 check("GET /api/me", me.status === 200 && me.data.user.username === users.A && typeof me.data.now === "number");
 const A2 = client();

@@ -31,6 +31,19 @@ Two locks, both checked on the server, one password box at a time:
 Sign-up and log-in are refused without step 1, so the app stays closed to anyone without the team password, and the
 team password alone never opens anyone's account. Without the login cookie every `/api/...` route answers **401**.
 
+## Accounts
+
+- **One account per person:** usernames are unique (also in the database), and there is one account per email.
+  Gmail ignores dots and anything after "+", so `a.b+x@gmail.com` counts as `ab@gmail.com` (`functions/_lib/accounts.js`).
+- **Taken? Pick another:** while you type, the sign-up page says if a username is free; if not, it offers three free
+  ones to tap, like Google (`GET /api/username`, only after the team password).
+- **Reserved:** the team's names (bhavini, akshat/aksster, bo/boderoeck, and words like admin or chroma) cannot be used
+  by anyone else. The team dashboard (`/admin`) opens only for @bhavini, @aksster and @boderoeck (`ADMINS`).
+- **"@" is built in:** username boxes already show the "@"; for "username or email" boxes it steps aside when you type an email.
+- **Forgot your password?** `/forgot` sends a link by email (Brevo; secrets `BREVO_API_KEY` and `MAIL_FROM`). The link
+  works once, for 1 hour; only a SHA-256 hash of it is stored (`password_resets`, `migrations/0006_password_resets.sql`).
+  The answer is always "check your email", so nobody can find out which emails have an account.
+
 ## Cloudflare services and why
 
 | Service | Used for | Why |

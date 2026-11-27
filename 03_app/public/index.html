@@ -77,7 +77,7 @@
         <h1>Your friends</h1>
         <p class="muted">Find friends by their username or their email address. Chat, and start a jam together.</p>
         <form class="field-row" id="add-form" role="search">
-          <input class="text" type="search" id="add-name" placeholder="Username or email" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Find a friend by username or email">
+          <input class="text" type="search" id="add-name" placeholder="username or email" data-at="auto" autocapitalize="none" spellcheck="false" autocomplete="off" aria-label="Find a friend by username or email">
           <button class="cta" type="submit" style="width:auto">Find</button>
         </form>
         <p class="status" id="add-status" role="status"></p>
@@ -300,6 +300,7 @@
   <dl id="facts"></dl>
 </aside>
 
+<script src="/at-field.js"></script>
 <script type="module">
 import { livingGradient } from "/chroma-gradient.js";
 import { startWalk, askSensorPermission } from "/engine/walk.js";

@@ -32,14 +32,14 @@
   <!-- step 2: your account, one password box -->
   <form class="panel" id="account-form" method="post" action="/api/login" hidden>
     <label class="field-label" for="login"><b>Username or email</b></label>
-    <input class="text" type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="@username">
+    <input class="text" type="text" id="login" name="login" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="username or you@example.com" data-at="auto">
     <label class="field-label" for="pw"><b>Your password</b></label>
     <div class="field-row">
       <input type="password" id="pw" name="password" required autocomplete="current-password">
       <button class="cta" type="submit"><span aria-hidden="true">✦</span> Log in</button>
     </div>
     <p id="msg" class="status wait" role="status"></p>
-    <p class="muted"><small>New here? <a href="/register"><b>Create an account</b></a>.</small></p>
+    <p class="muted"><small><a href="/forgot"><b>Forgot your password?</b></a> · New here? <a href="/register"><b>Create an account</b></a>.</small></p>
 
     <details>
       <summary class="muted"><small>How do you listen? (optional)</small></summary>
@@ -56,6 +56,7 @@
     </details>
   </form>
 </main>
+<script src="/at-field.js"></script>
 <script type="module">
   import { livingGradient } from "/chroma-gradient.js";
   livingGradient({ canvas: document.getElementById("field"), grain: document.getElementById("grain") }).intro();

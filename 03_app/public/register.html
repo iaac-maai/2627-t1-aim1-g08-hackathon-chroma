@@ -29,7 +29,9 @@
   <!-- step 2: your account -->
   <form class="panel" id="account-form" method="post" action="/api/register" hidden>
     <label class="field-label" for="username"><b>Username</b> <span class="muted"><small>3 to 20 letters, numbers, _ or dots</small></span></label>
-    <input class="text" type="text" id="username" name="username" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_.]{3,20}" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="@yourname">
+    <input class="text" type="text" id="username" name="username" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_.]{3,20}" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="yourname" data-at="always">
+    <p class="status" id="u-msg" role="status" aria-live="polite"></p>
+    <div class="chips" id="u-sug" aria-label="Free usernames"></div>
     <label class="field-label" for="name"><b>Name</b> <span class="muted"><small>shown to friends</small></span></label>
     <input class="text" type="text" id="name" name="name" required maxlength="60" autocomplete="name">
     <label class="field-label" for="email"><b>Email</b></label>
@@ -41,6 +43,7 @@
     <p class="muted"><small>Already have one? <a href="/login"><b>Log in</b></a>.</small></p>
   </form>
 </main>
+<script src="/at-field.js"></script>
 <script type="module">
   import { livingGradient } from "/chroma-gradient.js";
   livingGradient({ canvas: document.getElementById("field"), grain: document.getElementById("grain") }).intro();
@@ -49,6 +52,25 @@
   if (q.get("u")) document.getElementById("username").value = q.get("u");
   if (q.get("e")) document.getElementById("email").value = q.get("e");
   if (q.get("n")) document.getElementById("name").value = q.get("n");
+  // is the username free? Like Google: say so while typing, and offer free ones to tap
+  const $u = document.getElementById("username"), $n = document.getElementById("name"), $m = document.getElementById("u-msg"), $s = document.getElementById("u-sug");
+  let timer = 0, asked = "";
+  async function checkName() {
+    const u = $u.value.trim().replace(/^@/, "").toLowerCase();
+    if (u.length < 3) { $m.textContent = ""; $s.replaceChildren(); return; }
+    const key = u + "|" + $n.value; if (key === asked) return; asked = key;
+    try {
+      const r = await (await fetch(`/api/username?u=${encodeURIComponent(u)}&name=${encodeURIComponent($n.value)}`)).json();
+      if (key !== asked) return;
+      $m.textContent = r.ok ? `✓ ${r.message}` : r.message || ""; $m.className = r.ok ? "status ok" : "status wait";
+      $s.replaceChildren(...(r.suggestions || []).map((s) => Object.assign(document.createElement("button"), {
+        type: "button", className: "chip", textContent: `@${s}`, onclick: () => { $u.value = s; checkName(); $u.focus(); } })));
+      $u.setCustomValidity(r.ok ? "" : r.message || "Choose another username");
+    } catch { $u.setCustomValidity(""); }
+  }
+  const soon = () => { clearTimeout(timer); $u.setCustomValidity(""); timer = setTimeout(checkName, 350); };
+  $u.addEventListener("input", soon); $n.addEventListener("change", soon);
+  if (q.get("u")) setTimeout(checkName, 300);
   if (q.has("team")) document.getElementById("team-msg").textContent = "That team password is not right. Ask your team for it.";
   fetch("/api/team").then((r) => r.json()).then(({ ok }) => {
     document.getElementById("team-form").hidden = ok; document.getElementById("account-form").hidden = !ok;

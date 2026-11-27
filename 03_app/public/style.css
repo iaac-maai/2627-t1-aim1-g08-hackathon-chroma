@@ -215,3 +215,12 @@ body.mini .walklive { visibility: hidden; pointer-events: none; }
 #team-form .field-row > input, #account-form .field-row > input { flex: 1; min-width: 0; }
 #team-form .field-row > .cta, #account-form .field-row > .cta { flex: none; }
 #team-msg:empty { display: none; }
+#u-msg:empty, #u-sug:empty { display: none; }
+.status.ok { color: #1f8a4c; }
+
+/* "@" built into username boxes (at-field.js) */
+.at-field { position: relative; display: block; flex: 1; min-width: 0; }
+.at-field > input { width: 100%; padding-left: 36px !important; }
+.at-sign { position: absolute; left: 19px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-size: 16px; pointer-events: auto; cursor: text; }
+.at-field.is-email .at-sign { display: none; }
+.at-field.is-email > input { padding-left: 18px !important; }
