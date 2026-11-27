@@ -17,7 +17,7 @@ same walk on the same beat, and anyone in the jam can take over the camera. That
 
 | What | URL |
 |---|---|
-| App (make an account on the login page; the team admin logs in with the shared password, sent with the hand-in) | https://chroma-jam.pages.dev |
+| App (the team password, sent with the hand-in, is needed to sign up and to log in; then each person has their own account) | https://chroma-jam.pages.dev |
 | Model server (Render, free plan: sleeps after 15 min, ~1 min to wake) | https://team8-chroma-model.onrender.com |
 | Model (Hugging Face) | https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae |
 
@@ -35,6 +35,8 @@ In [`diagrams/`](diagrams/). Every arrow is checked against the code.
 | System: the parts and how they connect (browser, Pages Functions, D1, Render, Hugging Face) | [`diagrams/system.md`](diagrams/system.md) |
 | User flow: what a user does and sees | [`diagrams/user_flow.md`](diagrams/user_flow.md) |
 | Sequence: S1 one photo, S2 one live-walk view, S3 one view in a jam | [`diagrams/sequence.md`](diagrams/sequence.md) |
+| How users connect: accounts, friends, chat, jams (driver + up to 5), shared music, who sees what | [`diagrams/social.md`](diagrams/social.md) |
+| From the network to the tune: photo → 64 numbers → scene card → genre, key, tempo, chords → Tone.js | [`diagrams/model_to_music.md`](diagrams/model_to_music.md) |
 
 Proofs (database, 401 lock, Render, no secrets): [`PROOFS.md`](PROOFS.md).
 
@@ -74,7 +76,7 @@ No R2: it needs a payment card, so photos are small BLOBs in D1 (max 1 MB per up
 | music from the card | `index.html` `play()` (Tone.js) |
 | walk: frames → our server → model | `public/index.html` (camera on the home page) and `public/engine` (Bo's engine); `functions/gradio_api/call/predict.js` and `predict/[id].js` |
 | walk views in D1 | `predict/[id].js` INSERT into `live_views`; `functions/api/live.js`; `schema.sql` |
-| walk: steps, speed, turns | `Bo/src/walk.js` `startWalk`, `walkTempo`; `chroma.js` `followWalk` |
+| walk: steps, speed, turns | `03_app/music/src/walk.js` `startWalk`, `walkTempo`; `chroma.js` `followWalk` |
 
 ## Miro vs built
 
@@ -82,7 +84,7 @@ No R2: it needs a payment card, so photos are small BLOBs in D1 (max 1 MB per up
 - **Two retry loops:** Miro shows one retry; the code retries on the server first (`_lib/model.js`), then the page retries on 503.
 - **Extra arrow:** `/api/wake` on page load was not on Miro; added here.
 - **Live walk moved inside the app:** at first Bo's player called Render straight from the browser (no login, nothing saved). Now it is built into the app at `/live/chroma`: same login, frames go through our server code (with the wake-up retry) and every view is saved in D1 (`live_views`, card only, no photo).
-- **Accounts, friends, chat and jams (added Thursday):** Miro had one shared password. Now each person has an account,
+- **Accounts, friends, chat and jams (added Thursday):** Miro had one shared password. It is still required (to sign up and to log in), and on top each person has an account,
   "My places" and "My walks" show only your own, and the server conducts jams (shared clock, each view sent 2.5 s ahead).
 - **Same as Miro:** login checked on the server, Render only called from server code in the Cloudflare app, music made in the browser.
 
@@ -109,7 +111,7 @@ tracks and shared playlists (done on Friday) into a feed of places your friends 
 
 - **Place recognition is weak.** The server finds the place by letting the 10 most similar library scenes vote
   (autoencoder codes). The autoencoder groups photos by light and colour, not by kind of place (place precision@5 0.35, chance 0.22).
-  On 27 real Barcelona photos the place was right for 9 (Bo's test, `Bo/talk/TALK_OUTLINE.md`).
+  On 27 real Barcelona photos the place was right for 9 (Bo's test, `03_app/music/talk/TALK_OUTLINE.md`).
 - **Two places are missing:** the library has no `club` or `square` photos, so the server never answers them.
 - **Not in the card yet:** `indoor`, paving, details, city layers. They need CLIP or segmentation, which is too big for Render's free plan.
 - **Labels are guesses:** time and season in the library come from CLIP. Season leans to "summer", and golden hour and night are rare.

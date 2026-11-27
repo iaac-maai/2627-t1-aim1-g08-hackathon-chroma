@@ -6,12 +6,14 @@ What a user does, step by step, and what they see. Code for each step: see the a
 ```mermaid
 flowchart TD
   A[Open chroma-jam.pages.dev] --> B{Logged in?}
-  B -- no --> C[Login page: username or email + password,<br/>pick one of five listener types or none]
+  B -- no --> C[Login page: team password + username or email + password,<br/>pick one of five listener types or none]
   C --> N{Have an account?}
-  N -- no --> R[Sign-up page: username, email, password 8+] --> RE{Username and email free?}
+  N -- no --> R[Sign-up page: team password, username, name, email, password 8+] --> TP{Team password right?}
+  TP -- no --> R
+  TP -- yes --> RE{Username and email free?}
   RE -- no --> R
   RE -- yes --> E
-  N -- yes --> D{Password right?}
+  N -- yes --> D{Team password and own password right?}
   D -- no --> C
   D -- yes --> E[Home page<br/>model starts waking up in the background]
   B -- yes --> E
@@ -20,7 +22,7 @@ flowchart TD
   G -- no --> H[“The model is waking up, about one minute”<br/>page tries again every 10 s] --> G
   G -- yes --> I[See gradient map + place, time, season, warmth, brightness]
   I --> J[Hear the music]
-  J --> K[Place saved in “My places” (only mine)]
+  J --> K["Place saved in “My places” (only mine)"]
   K --> F
   E --> PZ["Change the listener type (/persona)"] --> E
   E --> W[Start a live walk: camera on]

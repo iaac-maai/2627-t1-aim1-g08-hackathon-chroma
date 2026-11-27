@@ -1,7 +1,7 @@
-// POST /api/login (form): "login" = username or email, "password", optional "persona".
-// Leave "login" empty and use the team password to log in as the team (admin).
+// POST /api/login (form): "team" = the shared team password, "login" = username or email, "password", optional "persona".
+// Both are needed: the team password keeps the app closed to people outside the course, the account says who you are.
 // Every attempt is written to the logins table (who came in, when; wrong passwords too).
-import { makeSession, sessionCookie, hashPassword, same, TEAM, now, where } from "../_lib/auth.js";
+import { makeSession, sessionCookie, hashPassword, same, teamOk, now, where } from "../_lib/auth.js";
 import { personaCookie } from "../_lib/persona.js";
 
 const slow = () => new Promise((r) => setTimeout(r, 400)); // slows down password guessing a little
@@ -12,10 +12,9 @@ export async function onRequestPost({ request, env }) {
   const password = String(form.get("password") || "");
   const back = (q) => Response.redirect(new URL(`/login?${q}`, request.url), 302);
 
+  if (!teamOk(env, form.get("team"))) { await slow(); return back("team=1"); }
   let user = null;
-  if (!login) {
-    if (env.APP_PASSWORD && same(password, env.APP_PASSWORD)) user = TEAM;
-  } else {
+  if (login) {
     const row = await env.DB.prepare("SELECT * FROM users WHERE username = ?1 OR email = ?1").bind(login).first();
     if (row && same((await hashPassword(password, row.pass_salt)).hash, row.pass_hash)) user = row;
     const w = where(request);

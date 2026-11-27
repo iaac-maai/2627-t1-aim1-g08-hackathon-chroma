@@ -17,6 +17,8 @@
     <p class="muted">Your username is how friends find you. Add each other, chat, and jam: one camera, the same music on every phone.</p>
   </section>
   <form class="panel" method="post" action="/api/register">
+    <label class="field-label" for="team"><b>Team password</b> <span class="muted"><small>the shared password of the course</small></span></label>
+    <input class="text" type="password" id="team" name="team" required autocomplete="off">
     <label class="field-label" for="username"><b>Username</b> <span class="muted"><small>3 to 20 letters, numbers, _ or dots</small></span></label>
     <input class="text" type="text" id="username" name="username" required minlength="3" maxlength="20" pattern="@?[A-Za-z0-9_.]{3,20}" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="@yourname">
     <label class="field-label" for="name"><b>Name</b> <span class="muted"><small>shown to friends</small></span></label>

@@ -70,8 +70,12 @@ GET  /                         → 302, Location: https://chroma-jam.pages.dev/l
 ```
 
 Code: [`../03_app/functions/_middleware.js`](../03_app/functions/_middleware.js) and `_lib/auth.js`. The session cookie is
-signed with the Cloudflare secret `SESSION_SECRET`; passwords are stored only as a PBKDF2 hash. The team admin password
-(`APP_PASSWORD`) is a Cloudflare secret, sent with the course hand-in, never in the repository.
+signed with the Cloudflare secret `SESSION_SECRET`; passwords are stored only as a PBKDF2 hash. The **team password**
+(`APP_PASSWORD`) is a Cloudflare secret, sent with the course hand-in, never in the repository. It is required for everyone,
+on top of their own account, to sign up and to log in (`login.js`, `register.js`, `_lib/auth.js` `teamOk`; fails closed
+when the secret is missing). The old team-admin log-in (team password, no account) is removed.
+
+TEAM_PASSWORD_PROOF
 
 ## 3. Connected to Render
 
@@ -138,9 +142,9 @@ the git history."*):
 
 ## 5–6. Login and own data only
 
-Everyone has an account (username, email, password of 8+ characters). Each user sees only their own data:
+Everyone needs the team password plus their own account (username, name, email, password of 8+ characters). Each user sees only their own data:
 
-- "My places": `functions/api/history.js` reads `scenes ... WHERE user_id = ?` (the team admin sees all).
+- "My places": `functions/api/history.js` reads `scenes ... WHERE user_id = ?` (nobody sees anyone else's).
 - "My walks": `functions/api/live.js` reads the user's own `live_views`, plus the views of jams they joined.
 - Other users are shown only as username and name (`publicUser` in `_lib/auth.js`); emails are never sent to other users.
 - Jams: only members can read a jam, and only the driver can send its views (`functions/api/jams/[id]/event.js`, 409 otherwise).

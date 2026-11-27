@@ -51,6 +51,10 @@ export function readCookie(request, name) {
   return m ? m[1] : null;
 }
 // constant-time compare
+// The shared team password (Cloudflare secret APP_PASSWORD) is required to sign up and to log in, on top of each
+// person's own account. Without the secret nobody gets in (fail closed).
+export const teamOk = (env, given) => !!env.APP_PASSWORD && same(String(given || ""), env.APP_PASSWORD);
+
 export function same(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0;

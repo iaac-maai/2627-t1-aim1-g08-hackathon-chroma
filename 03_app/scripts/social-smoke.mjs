@@ -1,6 +1,10 @@
 // Checks accounts, friends, chat and jams against a running app, with three throwaway users.
 //   BASE=http://localhost:8791 node scripts/social-smoke.mjs        (local only: it makes test accounts)
 // Prints PASS/FAIL per check; exit code 1 if any fail.
+// The team password (needed to sign up and log in): APP_PASSWORD from the environment, or from the local .dev.vars
+import { readFileSync } from "node:fs";
+const TEAM = process.env.APP_PASSWORD || (() => { try { return /^APP_PASSWORD=(.*)$/m.exec(readFileSync(new URL("../.dev.vars", import.meta.url), "utf8"))?.[1]?.trim() || ""; } catch { return ""; } })();
+if (!TEAM) { console.error("Set APP_PASSWORD (or put it in .dev.vars): sign-up and log-in need the team password."); process.exit(2); }
 const BASE = (process.env.BASE || "http://localhost:8791").replace(/\/+$/, "");
 let failed = 0;
 const check = (name, ok, extra = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  · " + extra : ""}`); if (!ok) failed++; };
@@ -25,18 +29,21 @@ const users = { A: `ana_${tag}`, B: `bo_${tag}`, C: `cy_${tag}` };
 
 // accounts
 for (const [k, c] of [["A", A], ["B", B], ["C", C]]) {
-  const r = await c.form("/api/register", { name: `Test ${k}`, email: `${users[k]}@example.test`, username: users[k], password: `pw-${tag}-${k}-long` });
+  const r = await c.form("/api/register", { team: TEAM, name: `Test ${k}`, email: `${users[k]}@example.test`, username: users[k], password: `pw-${tag}-${k}-long` });
   check(`sign up @${users[k]}`, r.status === 302 && r.location?.endsWith("/") && !!c.jar.session, `→ ${r.location}`);
 }
-check("same username again is refused", (await anon.form("/api/register", { name: "X", email: `x_${tag}@example.test`, username: users.A, password: "longenough1" })).location?.includes("taken"));
-check("bad username is refused", (await anon.form("/api/register", { name: "Y", email: `y_${tag}@example.test`, username: "a b", password: "longenough1" })).location?.includes("error"));
-check("sign-up without a name is refused", (await anon.form("/api/register", { email: `z_${tag}@example.test`, username: `z_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("name"));
+check("same username again is refused", (await anon.form("/api/register", { team: TEAM, name: "X", email: `x_${tag}@example.test`, username: users.A, password: "longenough1" })).location?.includes("taken"));
+check("bad username is refused", (await anon.form("/api/register", { team: TEAM, name: "Y", email: `y_${tag}@example.test`, username: "a b", password: "longenough1" })).location?.includes("error"));
+check("sign-up without a name is refused", (await anon.form("/api/register", { team: TEAM, email: `z_${tag}@example.test`, username: `z_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("name"));
 const me = await A.call("GET", "/api/me");
 check("GET /api/me", me.status === 200 && me.data.user.username === users.A && typeof me.data.now === "number");
 const A2 = client();
-check("log in by username", (await A2.form("/api/login", { login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
-check("log in by email", (await client().form("/api/login", { login: `${users.A}@example.test`, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
-check("wrong password", (await client().form("/api/login", { login: users.A, password: "nope-nope" })).location?.includes("wrong"));
+check("sign-up without the team password is refused", (await client().form("/api/register", { name: "N", email: `n_${tag}@example.test`, username: `n_${tag}`.slice(0, 20), password: "longenough1" })).location?.includes("team"));
+check("log-in with a wrong team password is refused", (await client().form("/api/login", { team: "not-the-team-password", login: users.A, password: `pw-${tag}-A-long` })).location?.includes("team"));
+check("the old team-admin log-in (no username) is gone", !(await client().form("/api/login", { team: TEAM, login: "", password: TEAM })).location?.endsWith("/"));
+check("log in by username", (await A2.form("/api/login", { team: TEAM, login: users.A, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
+check("log in by email", (await client().form("/api/login", { team: TEAM, login: `${users.A}@example.test`, password: `pw-${tag}-A-long` })).location?.endsWith("/"));
+check("wrong password", (await client().form("/api/login", { team: TEAM, login: users.A, password: "nope-nope" })).location?.includes("wrong"));
 check("no session → 401", (await anon.call("GET", "/api/friends")).status === 401);
 
 // friends

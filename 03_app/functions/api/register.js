@@ -1,6 +1,6 @@
-// POST /api/register (form): name, email, username, password (8+) are all required; persona is optional.
+// POST /api/register (form): the team password, name, email, username, password (8+) are all required; persona is optional.
 // Makes the account and logs in straight away. If INVITE_CODE is set (a secret), sign-up needs that code.
-import { makeSession, sessionCookie, hashPassword, same, USERNAME, cleanUsername, now, where } from "../_lib/auth.js";
+import { makeSession, sessionCookie, hashPassword, same, teamOk, USERNAME, cleanUsername, now, where } from "../_lib/auth.js";
 import { personaCookie } from "../_lib/persona.js";
 
 export async function onRequestPost({ request, env }) {
@@ -12,6 +12,7 @@ export async function onRequestPost({ request, env }) {
   const back = (error) => Response.redirect(new URL(`/register?error=${encodeURIComponent(error)}&u=${encodeURIComponent(username)}&e=${encodeURIComponent(email)}&n=${encodeURIComponent(name)}`, request.url), 302);
 
   if (env.INVITE_CODE && !same(String(form.get("invite") || ""), env.INVITE_CODE)) return back("That invite code is not right.");
+  if (!teamOk(env, form.get("team"))) { await new Promise((r) => setTimeout(r, 400)); return back("That team password is not right. Ask your team for it."); }
   if (!name) return back("Please add your name.");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return back("That email address does not look right.");
   if (!USERNAME.test(username)) return back("Usernames are 3 to 20 letters, numbers, _ or dots.");

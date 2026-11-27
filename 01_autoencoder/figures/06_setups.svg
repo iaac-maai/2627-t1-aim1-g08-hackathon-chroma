@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" width="900" height="410" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="900" height="410" fill="#ffffff"/>
+<text x="60" y="34" font-size="20" font-weight="600" fill="#111">Three autoencoder setups (same split, seed 8, 12 epochs)</text>
+<text x="60" y="68" font-size="15" font-weight="600" fill="#333">Reconstruction error (test MSE)</text>
+<text x="420.0" y="68" font-size="12" text-anchor="end" fill="#777">lower is better</text>
+<line x1="60" y1="310" x2="420.0" y2="310" stroke="#bbb"/>
+<rect x="87.0" y="108.2" width="66.0" height="201.8" rx="4" fill="#c9bfff"/>
+<text x="120.0" y="100.2" font-size="13" text-anchor="middle" fill="#111">0.0193</text>
+<text x="120.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">A · dense-64</text>
+<text x="120.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">12.7 M params</text>
+<rect x="207.0" y="177.7" width="66.0" height="132.3" rx="4" fill="#7c5cff"/>
+<text x="240.0" y="169.7" font-size="13" text-anchor="middle" fill="#111">0.0126</text>
+<text x="240.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">B · conv-64 ⭐</text>
+<text x="240.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">1.9 M params</text>
+<rect x="327.0" y="228.6" width="66.0" height="81.4" rx="4" fill="#c9bfff"/>
+<text x="360.0" y="220.6" font-size="13" text-anchor="middle" fill="#111">0.0078</text>
+<text x="360.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">C · conv-256</text>
+<text x="360.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">3.5 M params</text>
+<text x="480.0" y="68" font-size="15" font-weight="600" fill="#333">Similarity search: place precision@5</text>
+<text x="840.0" y="68" font-size="12" text-anchor="end" fill="#777">higher is better</text>
+<line x1="480.0" y1="310" x2="840.0" y2="310" stroke="#bbb"/>
+<rect x="507.0" y="135.3" width="66.0" height="174.7" rx="4" fill="#c9bfff"/>
+<text x="540.0" y="127.3" font-size="13" text-anchor="middle" fill="#111">0.319</text>
+<text x="540.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">A · dense-64</text>
+<text x="540.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">12.7 M params</text>
+<rect x="627.0" y="117.2" width="66.0" height="192.8" rx="4" fill="#7c5cff"/>
+<text x="660.0" y="109.2" font-size="13" text-anchor="middle" fill="#111">0.352</text>
+<text x="660.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">B · conv-64 ⭐</text>
+<text x="660.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">1.9 M params</text>
+<rect x="747.0" y="118.9" width="66.0" height="191.1" rx="4" fill="#c9bfff"/>
+<text x="780.0" y="110.9" font-size="13" text-anchor="middle" fill="#111">0.349</text>
+<text x="780.0" y="330.0" font-size="13" text-anchor="middle" fill="#333">C · conv-256</text>
+<text x="780.0" y="348.0" font-size="11" text-anchor="middle" fill="#888">3.5 M params</text>
+<line x1="480.0" y1="190.6" x2="840.0" y2="190.6" stroke="#e5484d" stroke-dasharray="6 4"/>
+<text x="840.0" y="184.6" font-size="12" text-anchor="end" fill="#e5484d">chance 0.218</text>
+<text x="60" y="392" font-size="12" fill="#666">We use B · conv-64: the best search (1.6 × chance), 7 × fewer parameters than A. A bigger code (C) reconstructs better but does not search better.</text>
+</svg>

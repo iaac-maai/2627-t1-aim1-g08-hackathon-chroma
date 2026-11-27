@@ -15,7 +15,7 @@ flowchart LR
   subgraph CF["Cloudflare (chroma-jam.pages.dev)"]
     MW["Pages Functions<br/>_middleware.js: signed session, else 401"]
     API["/api/register · login · logout · me · persona<br/>predict · history · images · live · wake<br/>friends · users/search · messages · jams<br/>/gradio_api/call/predict (live frames)"]
-    SECRET[["Secrets SESSION_SECRET, APP_PASSWORD (team admin)"]]
+    SECRET[["Secrets SESSION_SECRET, APP_PASSWORD (team password)"]]
     D1[("D1 chroma-jam-db<br/>scenes: card + small photo BLOB<br/>live_views: card only<br/>users (password hash) · logins<br/>friendships · messages<br/>jams · jam_members · jam_events")]
   end
 
@@ -56,20 +56,20 @@ flowchart LR
 | page → Functions (photo + cookie) | `03_app/public/index.html` (`fetch("/api/predict")`) |
 | live walk → Functions (frame) | `public/index.html` → `/gradio_api/call/predict` on our own app; Bo's engine in `public/engine` |
 | login check, else 401 | `03_app/functions/_middleware.js`, `_lib/auth.js` (`readSession`) |
-| accounts, sessions | `functions/api/register.js`, `login.js` (PBKDF2 hash, `users`, `logins`); `SESSION_SECRET` signs the cookie; `APP_PASSWORD` = team admin |
+| accounts, sessions | `functions/api/register.js`, `login.js` (PBKDF2 hash, `users`, `logins`); `SESSION_SECRET` signs the cookie; `APP_PASSWORD` = the team password, required at sign-up and log-in (`_lib/auth.js` `teamOk`) |
 | friends, chat | `functions/api/friends/`, `users/search.js`, `messages.js`; `_lib/social.js` |
 | jam check-in and events | `public/jam.js` ↔ `functions/api/jams/`, `_lib/jam.js` (`addEvent`: `apply_at` = now + 2.5 s) |
 | Functions → Render, with retry | `functions/_lib/model.js` (`startJob`, `readJob`), `MODEL_URL` in `wrangler.toml` |
 | wake on page load | `functions/api/wake.js` |
 | Gradio → ONNX + library | `02_model_server/app.py` (`ort.InferenceSession`, `library_latent.npy`) |
 | Functions ↔ D1 | `api/predict.js` (INSERT `scenes`), `gradio_api/call/predict/[id].js` (INSERT `live_views`), `api/history.js`, `api/live.js`, `api/images/[id].js` (SELECT); tables in `03_app/schema.sql`; binding `DB` in `wrangler.toml` |
-| page / player → Tone.js | `index.html` `play()`, `Bo/src/chroma.js` |
-| samples from tonejs.github.io | `Bo/src/chroma.js` (drum samples, Salamander piano) |
+| page / player → Tone.js | `index.html` `play()`, `03_app/music/src/chroma.js` |
+| samples from tonejs.github.io | `03_app/music/src/chroma.js` (drum samples, Salamander piano) |
 | Hugging Face → Render at build | `02_model_server/render.yaml` `buildCommand` (`curl … /resolve/main/chroma_ae.onnx`) |
 | GitHub → Render | `02_model_server/render.yaml` (`rootDir`, Blueprint) |
 
 **Not drawn, on purpose:** the optional "Offline places" button in the live player loads CLIP in the browser
-(`Bo/src/offline.js`: transformers.js from jsDelivr, model `Xenova/clip-vit-base-patch32` from Hugging Face). It is
+(`03_app/music/src/offline.js`: transformers.js from jsDelivr, model `Xenova/clip-vit-base-patch32` from Hugging Face). It is
 only used when the model server can't be reached, and it is not part of the normal path.
 
 **Changed since Tuesday (Miro):** there is no R2 (it needs a payment card), so small photos are stored as BLOBs in D1. The

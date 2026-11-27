@@ -1,7 +1,7 @@
 // Runs before EVERY request: the login gate.
 // A visitor without a valid session only gets the login and sign-up pages and their APIs.
-// The logged-in user goes on as context.data.user: {id, username, name} or the team admin.
-import { readSession, TEAM, json, now, where } from "./_lib/auth.js";
+// The logged-in user goes on as context.data.user: {id, username, name}.
+import { readSession, json, now, where } from "./_lib/auth.js";
 import { canSeeDashboard } from "./_lib/admins.js";
 
 // Pages serves login.html at /login (it drops the .html)
@@ -14,8 +14,7 @@ export async function onRequest(context) {
 
   const id = await readSession(env, request);
   let user = null;
-  if (id === "team") user = TEAM;
-  else if (id) {
+  if (id && id !== "team") {   // the old shared "team" admin login is gone: everyone has an account
     // the account must still exist; note when we last saw it and from which country / time zone (at most once a minute)
     user = await env.DB.prepare("SELECT id, username, name FROM users WHERE id = ?").bind(id).first();
     if (user) {

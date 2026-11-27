@@ -4,6 +4,13 @@
 
 **Group 08 · AI Methods hackathon · IAAC MaAI, Barcelona · 16–20 November 2026**
 
+<!-- HERO_PHOTO -->
+
+![Chroma on a phone: the home page (the colours are the sky where you are), a jam invite from a friend, and a jam: one friend's camera makes the music, everyone hears it on the same beat](04_final/screenshots/app_overview.png)
+
+*Home (the page's colours are the live sky where you are) · a friend invites you to a jam · listening in a jam:
+@ana_demo has the camera, everyone hears the same music on the same beat. Live at **https://chroma-jam.pages.dev**.*
+
 Chroma turns a photo of a place in Barcelona into a short piece of music made just for that photo.
 A beach at sunrise sounds calm and airy, a busy market sounds warm and rhythmic, a club at
 night sounds dark and driving. The same photo always gives the same piece; a different photo
@@ -64,6 +71,54 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 
 ---
 
+## The model
+
+A small **convolutional autoencoder** learns to squeeze a photo into **64 numbers** and rebuild it. We never tell it
+what a place is: it learns how places *look*. For a new photo the model server compares its 64 numbers with a library
+of labelled scenes and lets the 10 nearest vote on the place, time of day and season. Notebook, data and every result:
+[`01_autoencoder/README.md`](01_autoencoder/README.md). The model is on Hugging Face:
+[iaac-maai/hackathon-team8-chroma-ae](https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae).
+
+```mermaid
+flowchart LR
+  P["📷 photo<br/>64 × 64 RGB"] --> E["encoder<br/>4 conv layers, stride 2"] --> Z["64 numbers<br/>(the code)"]
+  Z --> D["decoder<br/>(training only)"] --> R["rebuilt photo<br/>loss: MSE"]
+  Z --> N["10 nearest scenes in the library<br/>(cosine similarity)"] --> V["vote → place, time, season<br/>+ confidence"]
+  V --> C["scene card → music"]
+```
+
+**Three setups compared** (same split, same seed): convolutions beat a dense network with 7 × fewer parameters, and a
+bigger code rebuilds better but does not find places better. We use **B · conv-64**.
+
+![Three setups: test MSE and place precision@5](01_autoencoder/figures/06_setups.svg)
+
+**Training:** train and validation loss fall together and stay close; validation flattens after about 6 epochs (with small bumps), so the models do not overfit in 12 epochs.
+
+![Loss curves](01_autoencoder/figures/02_loss_curves.png)
+
+**What the 64 numbers keep:** light and setting. Bright outdoor scenes sit together, indoor and night scenes together.
+
+| Reconstructions | Latent map |
+|---|---|
+| ![Reconstructions](01_autoencoder/figures/03_reconstructions.png) | ![Latent map](01_autoencoder/figures/05_latent_map.png) |
+
+**How well it recognises place, time and season**
+
+| | Result | Note |
+|---|---|---|
+| Place, library test set | **precision@5 = 0.352** (chance 0.218) | of the 5 nearest scenes, 35 % are the same place: 1.6 × chance, without ever seeing a label |
+| Place, 27 real Barcelona photos | **9 of 27 right** | Bo's test on our own photos |
+| Time of day, season | **not measured yet** | the library labels come from CLIP (zero-shot); the true time and season of our own photos (from the capture date) are stored to measure it, but we have not run that test. The app ignores a time or season under 50 % confidence |
+
+**Where it fails:** it groups photos by light and colour more than by kind of place: a bright beach finds bright
+snowy mountains, a dark metro finds a night market. The library has no club or square photos, so it never answers
+them. That is fine for the music, which runs on light and colour; for the genre it means a wrong place is common.
+How each field becomes sound: [`04_final/diagrams/model_to_music.md`](04_final/diagrams/model_to_music.md).
+
+![Similarity search: a query photo and its nearest scenes](01_autoencoder/figures/04_similarity.png)
+
+---
+
 ## What's in this repository
 
 | Folder | What it is |
@@ -71,7 +126,7 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 | [`01_autoencoder/`](01_autoencoder/) | Image side: preparing the photo data (Places365, our own photos, Wikimedia Commons), recognising the place, measuring colours and gradient maps, plus a gradient map prototype |
 | [`02_model_server/`](02_model_server/) | The model server (Gradio + ONNX on Render): `app.py`, `render.yaml`, `call_api.ipynb` |
 | [`03_app/`](03_app/) | The app on Cloudflare Pages (live at chroma-jam.pages.dev), its diagrams, and the music engine source in [`03_app/music/`](03_app/music/) (see [`ENGINE.md`](03_app/music/ENGINE.md)) |
-| [`04_final/`](04_final/) | Final README, three diagrams, three statements, `PROOFS.md` |
+| [`04_final/`](04_final/) | Final README, five diagrams (system, user flow, sequence, how users connect, network → tune), three statements, `PROOFS.md` |
 | [`impulse/`](impulse/) | Our impulse talk |
 
 ## Try it
@@ -79,7 +134,7 @@ This project was made in one week for the **AI Methods hackathon** of the MaAI p
 **Hear the music** (needs [Node.js](https://nodejs.org/)):
 
 ```bash
-cd music
+cd 03_app/music
 npm install
 npm run dev
 ```
@@ -136,14 +191,22 @@ statistics, such as "kick on step 1 in 92 % of bars", never audio.
 
 ## AI usage disclosure
 
+<!-- DRAFT by Bhavini's AI assistant from the project history. Akshat, Bo, Bhavini: check every row, correct it in your own words, then delete this line. -->
+
 | | |
 |---|---|
-| **Tools** | Claude Code (agent) |
-| **Why** | _to fill in_ |
-| **Where** | Monday: ... Tuesday: ... Wednesday: ... Thursday: ... |
-| **How** | _to fill in_ |
+| **Tools** | Claude Code (an AI coding agent), used by all three of us in our own sessions. Inside the product (not as helpers): CLIP ViT-B/32 for zero-shot labels, our own autoencoder, the Audio Spectrogram Transformer for genre statistics |
+| **Why** | Three people, five days, a full chain (data → model → server → app → music). We used the agent to write and fix code fast, to check our work against the brief, and to explain tools we had not used before (Gradio, Render, Cloudflare Pages Functions, D1, Tone.js). The ideas, the use case, the design choices and the three statements are ours |
+| **Where** | **Monday:** data preparation scripts, the autoencoder notebook (three setups, ONNX export, check against PyTorch), the Hugging Face model card. **Tuesday:** the Gradio model server, `render.yaml`, the API example and `call_api.ipynb`. **Wednesday:** the Cloudflare app (password check, D1 tables, wake-up and retries), the Miro diagrams turned into Mermaid. **Thursday–Friday:** accounts, friends, chat and jams (the server-timed beat), the music engine bridge, the redesign, the proofs and the diagrams' arrow-to-code check. **After the review:** this list of fixes (team password at sign-up and log-in, `02_model_server/`, `03_app/diagrams/`, diagram drift, two new diagrams, this README) |
+| **How** | We described what we wanted in plain words, read the plan, let the agent write the code in small steps, then ran it: a local server, scripted checks (`03_app/scripts/social-smoke.mjs`, 71 checks), two browser windows for jams, and real phones. We asked it to compare our diagrams with the code and to scan the repository and the Cloudflare account for secrets (`04_final/PROOFS.md` §4). Every change was tested before it went live, and we reviewed the diffs ourselves |
+| **What we checked by hand** | that the model's numbers in our READMEs match the notebook; that the live app behaves as described (on our phones); the three statements, which we wrote ourselves |
 
-**Lessons learned:** _to fill in at the end of the week_
+**Lessons learned**
+
+- **The agent writes fast, but drift is easy.** Code, diagrams and READMEs went out of step several times (retries, file paths, which app is deployed). Asking it to check *every arrow against the code* found most of it; the course review found the rest.
+- **Test on the real thing.** Jams worked in two browser windows and failed on phones (tempo flip-flops, missing beats, a phone in silent mode); only real devices showed it.
+- **A secret written once stays in the history.** An early password ended up in a committed file. We moved to Cloudflare secrets and checks before every push.
+- **Small steps beat big prompts.** One change, one test, one deploy was slower to ask for but much faster to finish.
 
 ## Licence
 

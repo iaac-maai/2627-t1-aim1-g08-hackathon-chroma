@@ -14,16 +14,16 @@ tempo, the layers build up while you walk, and a corner brings a new view. Every
 **Step 01, one photo**: upload a photo and hear 10 seconds made from its card. The small photo and its card are
 stored together in one D1 row (`scenes`), so "My places" is still there after a reload.
 
-The live player is built from `Bo/src` (no changes to Bo's code):
-`VITE_MODEL_URL="" npx vite build --base ./ --outDir "../Akshat - Image processing/03_app/public/live"`.
+The live player is built from Bo's music engine in [`music/src/`](music/src/) (no changes to Bo's code); the app's copy is in `public/engine/`.
 With an empty model URL it calls `/gradio_api/call/predict` on our own app, which checks the login and passes
 the frame on to Render.
 
 ## How a user logs in
 
-One shared password, checked on the server. The password is a Cloudflare **secret** (`APP_PASSWORD`); it is
-sent with the course hand-in, never in this repository. Without the login cookie every `/api/...` route
-answers **401**.
+Two things, both checked on the server: the **shared team password** (the Cloudflare secret `APP_PASSWORD`, sent
+with the course hand-in, never in this repository) and **your own account** (username or email + your password,
+stored only as a PBKDF2 hash). Both are needed to sign up and to log in, so the app stays closed to anyone without
+the team password. Without the login cookie every `/api/...` route answers **401**.
 
 ## Cloudflare services and why
 
@@ -32,27 +32,30 @@ answers **401**.
 | **Pages** | the page (`public/`) | static HTML, free, a public `*.pages.dev` URL |
 | **Pages Functions** | the API (`functions/`): login, live frames (`gradio_api/call/predict`), predict, history, live, images, wake | server code: the password check and the call to Render happen here, not in the browser |
 | **D1** | `live_views`: one row per live frame (scene card only); `scenes`: one row per uploaded photo (card + small photo as BLOB) | walks and places must survive a reload |
-| **Secret** | `APP_PASSWORD` | the password never sits in code or in git |
+| **Secrets** | `APP_PASSWORD` (the team password), `SESSION_SECRET` | passwords and keys never sit in code or in git |
 
 ## The model server sleeps
 
 Render's free plan sleeps after 15 minutes. The page asks `/api/wake` as soon as it opens, and if a photo
 arrives while the server is still starting, the API answers 503 and the page shows **"The model is waking up,
 about one minute"** and tries again every 10 seconds (9 times).
-The server code also retries by itself (`functions/_lib/model.js`: 4 tries, about 90 s) before it answers 503. The first photo after a pause can take about a minute.
+The server code also retries by itself (`functions/_lib/model.js`: up to 3 tries within about 20 s) before it answers 503, so a phone never waits in silence for long. The first photo after a pause can take about a minute.
 
 ## Run and deploy
+
+The live app is **chroma-jam** (Pages project) with the D1 database **chroma-jam-db**, exactly as in `wrangler.toml`.
 
 ```bash
 npm install
 npx wrangler login
-npx wrangler d1 create chroma-db                 # paste the id into wrangler.toml
-npx wrangler d1 execute chroma-db --remote --file=schema.sql
-npx wrangler pages deploy                        # first time: creates the project chroma-team8
-npx wrangler pages secret put APP_PASSWORD --project-name chroma-team8
+npx wrangler d1 execute chroma-jam-db --remote --file=schema.sql          # first time only (later: migrations/)
+npx wrangler pages secret put APP_PASSWORD --project-name chroma-jam      # the team password (sign-up and log-in)
+npx wrangler pages secret put SESSION_SECRET --project-name chroma-jam    # any long random text
+bash scripts/deploy-chroma-jam.sh
 ```
 
-Local test: copy `.dev.vars.example` to `.dev.vars`, then `npm run db:local` and `npm run dev`.
+Local test: copy `.dev.vars.example` to `.dev.vars`, then `npm run db:local` and `npx wrangler pages dev public --port 8791`;
+`node scripts/social-smoke.mjs` runs the checks (it reads the team password from `.dev.vars`).
 
 ## Diagrams
 
@@ -80,8 +83,7 @@ Country, time zone and a rough area (whole degrees, ~100 km) come from Cloudflar
 no IP address stored. They are saved on sign-up, login and at most once a minute while someone uses the app, so older
 accounts fill in on their next visit. Needs `migrations/0003_country_timezone.sql` on the database **before** deploying.
 
-Only Akshat (@aksster), Bo (@boderoeck) and Bhavini (@bhavini) can open it: `ADMINS` in `wrangler.toml` and
-`scripts/deploy-chroma-jam.sh`. Everyone else (the shared team login too) gets "Team only".
+Only Akshat (@aksster), Bo (@boderoeck) and Bhavini (@bhavini) can open it: `ADMINS` in `wrangler.toml`. Everyone else gets "Team only" (and the page sends them home).
 Code: `functions/api/admin/stats.js`, `public/admin.html`.
 
 ## The sky is the visitor's own

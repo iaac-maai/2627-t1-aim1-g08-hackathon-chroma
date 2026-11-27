@@ -1,2 +1,4 @@
 # Copy to .dev.vars for local testing. Never commit .dev.vars.
+# The team password, needed to sign up and to log in (online it is the Cloudflare secret APP_PASSWORD).
 APP_PASSWORD=choose-a-local-test-password
+SESSION_SECRET=any-long-random-text-for-local-tests
