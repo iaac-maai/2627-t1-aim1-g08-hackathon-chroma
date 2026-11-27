@@ -4,12 +4,16 @@
 
 **Group 08 · AI Methods hackathon · IAAC MaAI, Barcelona · 16–20 November 2026**
 
-<!-- HERO_PHOTO -->
+![A street in El Raval, Barcelona → its gradient map → the scene card and the music Chroma made: flamenco, C phrygian, 127 bpm](04_final/screenshots/hero_barcelona.png)
 
-![Chroma on a phone: the home page (the colours are the sky where you are), a jam invite from a friend, and a jam: one friend's camera makes the music, everyone hears it on the same beat](04_final/screenshots/app_overview.png)
+**▶ [Hear it: the 10 seconds of music Chroma made for this street](04_final/screenshots/chroma_raval.mp4)** (recorded in the app, with its video recorder).
+The network reads the place, time and season (purple); the colours are measured from the pixels (grey).
 
-*Home (the page's colours are the live sky where you are) · a friend invites you to a jam · listening in a jam:
-@ana_demo has the camera, everyone hears the same music on the same beat. Live at **https://chroma-jam.pages.dev**.*
+![Chroma on a phone: the home page, a photo read by the model and saved in My places, a jam invite from a friend, and listening in a jam](04_final/screenshots/app_overview.png)
+
+*Home (the page's colours are the live sky where you are) · a photo read by the model, with its gradient map, labels and
+**My places** · a friend invites you to a jam · listening in a jam: @ana_demo has the camera, everyone hears the same
+music on the same beat. Live at **https://chroma-jam.pages.dev**.*
 
 Chroma turns a photo of a place in Barcelona into a short piece of music made just for that photo.
 A beach at sunrise sounds calm and airy, a busy market sounds warm and rhythmic, a club at
@@ -180,6 +184,7 @@ To rebuild the photo data, follow [`01_autoencoder/data_prep/README.md`](01_auto
 |---|---|---|
 | Places365 (six scene categories) | testing the photo → place step | non-commercial research and teaching; images belong to their owners; not redistributed |
 | Wikimedia Commons (Barcelona) | Barcelona test photos and demo images | per file (CC0 / CC BY / CC BY-SA); credits in `credits.csv` |
+| ["Barcelona Raval"](https://commons.wikimedia.org/wiki/File:Barcelona_Raval_(25239745600).jpg) by Jorge Franganillo | the photo at the top of this README (cropped; its gradient map is made by Chroma) | CC BY 2.0 |
 | Barcelona open data (noise map, trees, parks) | gradient map of the city | CC BY 4.0 |
 | OpenStreetMap coastline | distance to the sea | ODbL |
 | Audio Spectrogram Transformer (MIT) | recognising the genre of reference songs | BSD-3-Clause |
