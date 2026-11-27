@@ -75,7 +75,26 @@ signed with the Cloudflare secret `SESSION_SECRET`; passwords are stored only as
 on top of their own account, to sign up and to log in (`login.js`, `register.js`, `_lib/auth.js` `teamOk`; fails closed
 when the secret is missing). The old team-admin log-in (team password, no account) is removed.
 
-TEAM_PASSWORD_PROOF
+**The team password, live** (Friday 27 November 2026, 10:16 UTC, against https://chroma-jam.pages.dev; no real password used):
+
+```bash
+curl -X POST https://chroma-jam.pages.dev/api/register -d "name=Proof" -d "email=proof@example.test" -d "username=proof1" -d "password=not-a-real-pass-1"
+```
+
+```text
+1 login page has the team password field        yes
+2 sign-up page has the team password field      yes
+3 sign-up without the team password             302 → /register?error=That team password is not right. Ask your team for it.
+4 sign-up with a wrong team password            302 → /register?error=That team password is not right. …
+5 log-in with a wrong team password             302 → /login?team=1
+6 old team-admin log-in (no username)           302 → /login?team=1   (removed)
+7 GET /api/history without a session            401 {"error":"Not logged in"}
+8 GET / without a session                       302 → /login
+```
+
+No account was created by these requests. The same checks run locally in `03_app/scripts/social-smoke.mjs`
+("sign-up without the team password is refused", "log-in with a wrong team password is refused",
+"the old team-admin log-in (no username) is gone").
 
 ## 3. Connected to Render
 
@@ -129,6 +148,11 @@ the git history."*):
 >   printed **no secret names** for production or preview. Check this in the Cloudflare dashboard (Pages → chroma-team8 →
 >   Settings → Variables and Secrets). Without `APP_PASSWORD` nobody can log in.
 
+**Re-check, Friday 27 November** (after the review): `npx wrangler pages secret list --project-name chroma-jam` shows
+`APP_PASSWORD` and `SESSION_SECRET` (both encrypted). The new team password is only in Cloudflare and in the course
+hand-in, never in this repository. `03_app/wrangler.toml` now holds the
+configuration of the live app (project `chroma-jam`, database `chroma-jam-db`).
+
 **Re-check, Friday 20 November** (same question, on the final app):
 
 > - **chroma-jam (the final app):** `npx wrangler pages secret list --project-name chroma-jam` shows one secret,
@@ -149,12 +173,84 @@ Everyone needs the team password plus their own account (username, name, email, 
 - Other users are shown only as username and name (`publicUser` in `_lib/auth.js`); emails are never sent to other users.
 - Jams: only members can read a jam, and only the driver can send its views (`functions/api/jams/[id]/event.js`, 409 otherwise).
 
-Run on Friday 20 November 2026 against a local copy of the final code (three throwaway accounts; the script refuses non-local hosts):
+Run on Friday 27 November 2026 against a local copy of the final code (three throwaway accounts; the script refuses non-local hosts):
 
 ```bash
 BASE=http://localhost:8791 node scripts/social-smoke.mjs
 ```
 
 ```text
+PASS  sign up @ana_av9cp  · → /
+PASS  sign up @bo_av9cp  · → /
+PASS  sign up @cy_av9cp  · → /
+PASS  same username again is refused
+PASS  bad username is refused
+PASS  sign-up without a name is refused
+PASS  GET /api/me
+PASS  sign-up without the team password is refused
+PASS  log-in with a wrong team password is refused
+PASS  the old team-admin log-in (no username) is gone
+PASS  log in by username
+PASS  log in by email
+PASS  wrong password
+PASS  no session → 401
+PASS  A asks B
+PASS  unknown username → 404
+PASS  B sees the request
+PASS  A cannot accept their own request
+PASS  B accepts
+PASS  C asks A, A asks C back = friends
+PASS  A has 2 friends  · bo_av9cp, cy_av9cp
+PASS  A writes to B
+PASS  B sees 1 unread
+PASS  B reads the chat
+PASS  read marks it read
+PASS  B cannot chat with C (not friends)
+PASS  A starts a jam with B and C  · people: 3
+PASS  only friends can be invited
+PASS  B sees the invite
+PASS  C cannot read the jam before joining? (invited may read)
+PASS  B joins
+PASS  B's active jam
+PASS  driver sends a view  · apply in 2494 ms
+PASS  a listener cannot send
+PASS  B gets the view and the server clock
+PASS  tempo event
+PASS  C (not joined) cannot take over
+PASS  B takes over the camera
+PASS  A cannot send any more
+PASS  A still listens (sees driver = B)
+PASS  B's view saved under the jam
+PASS  C declines
+PASS  B (driver) leaves → camera passes to A
+PASS  B left a jam that is still going → offered to rejoin
+PASS  B rejoins
+PASS  B leaves again
+PASS  A ends the jam
+PASS  after the jam ends, no rejoin is offered
+PASS  jam is over, with an end event
+PASS  events after the end → 410
+PASS  A saves a track with a small compressed file
+PASS  a WAV is refused (too big a format)
+PASS  a file over 400 KB is refused
+PASS  a recipe-only track (no file) is fine
+PASS  A lists 2 tracks
+PASS  B cannot hear A's track yet
+PASS  A makes a playlist
+PASS  A adds both tracks
+PASS  B cannot add to A's playlist
+PASS  share with 11 people is refused
+PASS  A shares the playlist with B
+PASS  B sees it under shared
+PASS  B opens it and hears the recording
+PASS  C (not shared) cannot open it
+PASS  A sends a track to C in chat
+PASS  C sees the track in the chat and can open it
+PASS  C cannot send A's track on
+PASS  A deletes a track
+PASS  history is per user (A sees none of B's)
+PASS  log out
+PASS  after log out → 401
 
+All checks passed.
 ```
