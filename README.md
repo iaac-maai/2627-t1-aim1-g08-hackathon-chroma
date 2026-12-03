@@ -190,6 +190,7 @@ design were shared work, and each of us was involved in every part.
 | Model (Hugging Face) | https://huggingface.co/iaac-maai/hackathon-team8-chroma-ae |
 | Model server (Render) | https://team8-chroma-model.onrender.com |
 | App (Cloudflare Pages) | https://chroma-jam.pages.dev (make an account; photo, walk, friends, chat, jams, saved tracks and playlists) |
+| Blog post (IAAC blog) | https://blog.iaac.net/chroma-hear-the-place-you-are-in/ (the project story with the 2-minute film) |
 
 ## Data and licences
 
